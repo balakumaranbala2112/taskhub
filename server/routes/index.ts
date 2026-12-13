@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { checkRedisHealth } from '../config/redis.ts';
-import { isMongoConnected } from '../config/db.ts';
+import { getDatabaseMode, isMongoConnected } from '../config/db.ts';
 import { notFoundHandler } from '../middleware/errorHandler.ts';
 import { asyncHandler } from '../utils/asyncHandler.ts';
 import { authRouter } from './authRoutes.ts';
@@ -17,7 +17,7 @@ apiRouter.get(
 
     res.status(healthy ? 200 : 503).json({
       status: healthy ? 'ok' : 'degraded',
-      database: mongoOk ? 'mongodb' : 'disconnected',
+      database: getDatabaseMode(),
       redis: redisHealth.mode,
       redisHealthy: redisHealth.healthy,
     });

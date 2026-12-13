@@ -44,6 +44,9 @@ export function loadEnv(): AppConfig {
   const isProduction = raw.NODE_ENV === 'production';
 
   if (isProduction) {
+    if (raw.MONGODB_URI === 'memory') {
+      throw new Error('MONGODB_URI=memory is only allowed in development/test mode.');
+    }
     if (!raw.REDIS_URL) {
       throw new Error('REDIS_URL is required in production mode.');
     }
