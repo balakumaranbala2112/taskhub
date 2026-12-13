@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Detail Drawer — TaskHub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e1ab150a0be6faed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'brand-indigo-deep': '#4F46E5',
+        'brand-emerald': '#10B981',
+        'brand-amber': '#F59E0B',
+        'brand-rose': '#F43F5E',
+        'light-primary': '#4648D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E1E0FF',
+        'light-on-primary-container': '#1000A9',
+        'light-secondary': '#575992',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E8F0',
+        'light-success': '#006C49',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#065F46',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-danger': '#BC0B3B',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FFE4E6',
+        'light-on-danger-container': '#9F1239',
+        'dark-primary': '#C0C1FF',
+        'dark-on-primary': '#1000A9',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-secondary': '#C0C1FF',
+        'dark-on-secondary': '#292A60',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-background': '#0B1020',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0B1020',
+        'dark-surface-container-lowest': '#11182C',
+        'dark-surface-container-low': '#161F36',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#28354D',
+        'dark-on-surface': '#F1F5F9',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-success': '#4EDEA3',
+        'dark-on-success': '#003824',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#A7F3D0',
+        'dark-warning': '#FFB95F',
+        'dark-on-warning': '#472A00',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FDE68A',
+        'dark-danger': '#FFB2B7',
+        'dark-on-danger': '#67001B',
+        'dark-danger-container': '#881337',
+        'dark-on-danger-container': '#FECDD3',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '160ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="min-h-screen bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex relative">
+    <!-- Fixed Left Sidebar -->
+    <aside class="w-60 shrink-0 hidden md:flex flex-col justify-between min-h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../landing/Landing.html" class="flex items-center gap-gutter-sm px-2 py-1">
+          <span class="w-8 h-8 rounded bg-gradient-to-b from-brand-indigo to-light-primary flex items-center justify-center text-light-on-primary shadow-sm">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+          </span>
+          <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">TaskHub</span>
+        </a>
+
+        <nav class="flex flex-col gap-1" aria-label="Workspace navigation">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../my-tasks/MyTasks.html" class="flex items-center justify-between gap-gutter-sm px-3 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+            <span class="flex items-center gap-gutter-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">My Tasks</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md tabular-nums" data-design-text-token="label-md">8</span>
+          </a>
+          <a href="../projects/ProjectsOverview.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Projects</span>
+          </a>
+          <a href="../calendar/CalendarView.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Calendar</span>
+          </a>
+          <a href="../analytics/AnalyticsActivity.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="../settings/SettingsProfile.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <a href="../settings/SettingsProfile.html" class="flex items-center gap-gutter-sm p-2 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC7TNVq8X6QKK0-IkXRpGou7OSG_MonZAQzOkA0-3p6e5t1DZZpkCOWOmoVkg5vfUVH-HgqRoN1SH_LPGmBbYgp4Ont63_fpEcdFvy4TOhhySYaRJBl6NI2Z5mXoEW6I5CjkoKZfdkoPH1D29kxZyEv7qlLF5j6OVYGNl88rzZrtNWkoEOJMY_3MgDm299bH-w460FXbwsj0YzwObvBzKSEXW1_QM53SL5faiYkGEP0VxtzKg" alt="Alex Rivera" class="w-8 h-8 rounded-full object-cover ring-2 ring-light-outline-variant dark:ring-dark-outline-variant shrink-0" data-stitch-original-src="cc89cbd0bfaaebc3===../../images/avatar_alex.jpg">
+        <div class="min-w-0 flex flex-col">
+          <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">Alex Rivera</span>
+          <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="caption">alex@taskhub.io</span>
+        </div>
+      </a>
+    </aside>
+
+    <!-- Background Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col opacity-55 pointer-events-none select-none" aria-hidden="true">
+      <header class="h-16 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg flex items-center justify-between">
+        <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Search tasks, projects...</span>
+        <span class="px-gutter-md py-2 rounded bg-brand-indigo text-light-on-primary font-label text-label-lg">+ New Task</span>
+      </header>
+      <div class="p-gutter-xl">
+        <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-gutter-md">My Tasks</h2>
+        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg">
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Keyboard shortcut palette (⌘K)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Detail Slide-Over Drawer -->
+    <section role="dialog" aria-modal="true" aria-label="Task details" class="fixed inset-y-0 right-0 z-40 w-full max-w-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-l border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col justify-between overflow-y-auto">
+      <div class="flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-gutter-lg py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest z-10">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Core App Performance · TH-142</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="theme-toggle" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+              <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+              <i data-lucide="sun" class="w-4 h-4 hidden dark:inline-block"></i>
+            </button>
+            <button id="mark-complete-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-success-container dark:hover:bg-dark-success-container transition-colors">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-emerald"></i>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Mark complete</span>
+            </button>
+            <a href="../my-tasks/MyTasks.html" aria-label="Close drawer" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Keyboard shortcut palette (⌘K)</h1>
+
+          <!-- Metadata Grid -->
+          <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex flex-col gap-1">
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Assignee</span>
+              <div class="flex items-center gap-2">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjLP4tYLeZpII0IVysuDM8uE0GLoiKJqrxVHmOrSahHspCGbo_gRDkGGk7Q_WPMNFRbyYchzz-ucQ8QfvH46fmkFOrLc7FDRRCbtOVMOksW5TvUBj9U3B0eI_cCsMVvezthJQS6N83P4Ftmuux0Nz5qG5Qpz8XMjXc-J8rIVizzDD5Z7Tbgce4gsE0irn6xXdwfJMPJ96KTn07ATjbcMUYTOS_gS7xxuptvCji5NM2KF9qShw" alt="Maya Lin" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="c09992911d77748d===../../images/avatar_maya.jpg">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Maya Lin</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Priority</span>
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-amber"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Medium</span>
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Due date</span>
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-md">Dec 15, 2026</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Status</span>
+              <span class="font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">In Progress</span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Description</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Implement global ⌘K command modal allowing instant navigation across projects, quick task creation, and priority filtering with arrow-key selection.
+            </p>
+          </div>
+
+          <!-- Subtasks -->
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Subtasks</h2>
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">2 of 3 completed</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <label class="flex items-center gap-gutter-sm p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+                <input type="checkbox" checked class="w-4 h-4 rounded border-light-outline text-brand-indigo focus:ring-brand-indigo">
+                <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-through" data-design-text-token="body-md">Fuzzy search index for tasks &amp; projects</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+                <input type="checkbox" checked class="w-4 h-4 rounded border-light-outline text-brand-indigo focus:ring-brand-indigo">
+                <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-through" data-design-text-token="body-md">Keyboard arrow navigation &amp; Escape close</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+                <input type="checkbox" class="w-4 h-4 rounded border-light-outline text-brand-indigo focus:ring-brand-indigo">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Add recent searches persistence</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Comments -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Activity</h2>
+            <div class="flex items-start gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC7TNVq8X6QKK0-IkXRpGou7OSG_MonZAQzOkA0-3p6e5t1DZZpkCOWOmoVkg5vfUVH-HgqRoN1SH_LPGmBbYgp4Ont63_fpEcdFvy4TOhhySYaRJBl6NI2Z5mXoEW6I5CjkoKZfdkoPH1D29kxZyEv7qlLF5j6OVYGNl88rzZrtNWkoEOJMY_3MgDm299bH-w460FXbwsj0YzwObvBzKSEXW1_QM53SL5faiYkGEP0VxtzKg" alt="Alex Rivera" class="w-7 h-7 rounded-full object-cover shrink-0" data-stitch-original-src="cc89cbd0bfaaebc3===../../images/avatar_alex.jpg">
+              <div class="flex-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Alex Rivera</span>
+                  <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">2h ago</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Let&#39;s make sure Shift+C creates a task directly from the palette.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comment Composer Footer -->
+      <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex items-center gap-gutter-sm">
+        <input type="text" placeholder="Write a comment..." class="flex-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none">
+        <button type="button" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Post</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      try { if (localStorage.getItem('taskhub-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('taskhub-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskHub — Calm, fast task &amp; project management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e1ab150a0be6faed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'brand-indigo-deep': '#4F46E5',
+        'brand-emerald': '#10B981',
+        'brand-amber': '#F59E0B',
+        'brand-rose': '#F43F5E',
+        'light-primary': '#4648D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E1E0FF',
+        'light-on-primary-container': '#1000A9',
+        'light-secondary': '#575992',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E8F0',
+        'light-success': '#006C49',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#065F46',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-danger': '#BC0B3B',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FFE4E6',
+        'light-on-danger-container': '#9F1239',
+        'dark-primary': '#C0C1FF',
+        'dark-on-primary': '#1000A9',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-secondary': '#C0C1FF',
+        'dark-on-secondary': '#292A60',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-background': '#0B1020',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0B1020',
+        'dark-surface-container-lowest': '#11182C',
+        'dark-surface-container-low': '#161F36',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#28354D',
+        'dark-on-surface': '#F1F5F9',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-success': '#4EDEA3',
+        'dark-on-success': '#003824',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#A7F3D0',
+        'dark-warning': '#FFB95F',
+        'dark-on-warning': '#472A00',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FDE68A',
+        'dark-danger': '#FFB2B7',
+        'dark-on-danger': '#67001B',
+        'dark-danger-container': '#881337',
+        'dark-on-danger-container': '#FECDD3',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '160ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="min-h-screen bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="Landing.html" class="flex items-center gap-gutter-sm">
+        <span class="w-8 h-8 rounded bg-gradient-to-b from-brand-indigo to-light-primary flex items-center justify-center text-light-on-primary shadow-sm">
+          <i data-lucide="check-square" class="w-4 h-4"></i>
+        </span>
+        <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">TaskHub</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-gutter-xl" aria-label="Primary">
+        <a href="#features" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-lg">Features</a>
+        <a href="#workflow" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-lg">Workflow</a>
+        <a href="#pricing" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-lg">Pricing</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="theme-toggle" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline-block"></i>
+        </button>
+        <a href="../auth/Auth.html" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign in</span>
+        </a>
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Start free</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-section pb-section">
+      <div class="max-w-3xl mx-auto text-center flex flex-col items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Built for calm, focused teams</span>
+        </span>
+
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">
+          Ship work with clarity, not workspace clutter.
+        </h1>
+
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+          TaskHub brings keyboard-first speed, clean project boards, and calm daily planning into one fast workspace for individuals and small teams.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
+          <a href="../auth/Auth.html" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Create free workspace</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <a href="../dashboard/Dashboard.html" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors">
+            <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">View live workspace</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Product Preview Card -->
+      <div class="mt-section rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-lg overflow-hidden">
+        <div class="px-gutter-lg py-3 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-rose/70"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-amber/70"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-emerald/70"></span>
+            <span class="ml-2 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">TaskHub · Q4 Product Launch</span>
+          </div>
+          <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">Press ⌘K to jump</span>
+        </div>
+
+        <div class="p-gutter-lg grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <!-- Column 1 -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">To Do</span>
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">2</span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-danger-container dark:bg-dark-danger-container text-light-on-danger-container dark:text-dark-on-danger-container">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-rose"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+                </span>
+                <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">Dec 14</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Finalize onboarding checklist copy</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Growth</span>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtBbTtpNSwxMNkF14Lm_zqVKLihvJmU1txXv0jgUYBVOS7S82F6dwLLkbSigxBrVjauD-dAJ-hpJkyMsK7nOyLqIsWB_tMFy-DRXs5r8VdmblRzhKZgaV2te9-XA7MekrsoyzTnB1054g4M3ONXVX9YBGPmFecwVP81PhUpjbt8Ug6C54sRDEiVhK5RRD-wkPrD2OOjXW6zlSQqGypQ5eNRFk5q34Y3b8qc9AvXT_ZDtn_kDKg" alt="Sofia Chen" class="w-6 h-6 rounded-full object-cover ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest" data-stitch-original-src="1c05eec92fc04f26===../../images/avatar_sofia.jpg">
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2 -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">In Progress</span>
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">3</span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-amber"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Medium</span>
+                </span>
+                <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">Dec 15</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Keyboard shortcut palette (⌘K)</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Core App</span>
+                <div class="flex -space-x-2">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC7TNVq8X6QKK0-IkXRpGou7OSG_MonZAQzOkA0-3p6e5t1DZZpkCOWOmoVkg5vfUVH-HgqRoN1SH_LPGmBbYgp4Ont63_fpEcdFvy4TOhhySYaRJBl6NI2Z5mXoEW6I5CjkoKZfdkoPH1D29kxZyEv7qlLF5j6OVYGNl88rzZrtNWkoEOJMY_3MgDm299bH-w460FXbwsj0YzwObvBzKSEXW1_QM53SL5faiYkGEP0VxtzKg" alt="Alex Rivera" class="w-6 h-6 rounded-full object-cover ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest" data-stitch-original-src="cc89cbd0bfaaebc3===../../images/avatar_alex.jpg">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjLP4tYLeZpII0IVysuDM8uE0GLoiKJqrxVHmOrSahHspCGbo_gRDkGGk7Q_WPMNFRbyYchzz-ucQ8QfvH46fmkFOrLc7FDRRCbtOVMOksW5TvUBj9U3B0eI_cCsMVvezthJQS6N83P4Ftmuux0Nz5qG5Qpz8XMjXc-J8rIVizzDD5Z7Tbgce4gsE0irn6xXdwfJMPJ96KTn07ATjbcMUYTOS_gS7xxuptvCji5NM2KF9qShw" alt="Maya Lin" class="w-6 h-6 rounded-full object-cover ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest" data-stitch-original-src="c09992911d77748d===../../images/avatar_maya.jpg">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3 -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Completed</span>
+              <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">5</span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Done</span>
+                </span>
+                <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="caption">Dec 12</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Release dark mode token contrast audit</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">Design System</span>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCt5FRBiI1S0BrsL3nH7Sm-4qrePGD3Tf1z3pVgxd-sqElgHFOpAPBoTVUZPdKyTDBjAMXAqD75mp4LbPWbEgpLuzeNNqLggY7A4ZWaVWAm9lqUSaBV1sgahkZHeuhIEE5gC9YJSfbbXxMhnXxvQ6X4SZGql-comg1phhK6zBZxVv66Op5Zr0a4J3tBhYRtdWj9E89iKlnad4_F0MmXO9ajtAWPwMnex2V5WQ206lr64Zcl8g" alt="Liam Vance" class="w-6 h-6 rounded-full object-cover ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest" data-stitch-original-src="483e4d22d04682ed===../../images/avatar_liam.jpg">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pb-section">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Instant command palette</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Create tasks, switch projects, or filter by priority in milliseconds with ⌘K.</p>
+        </article>
+
+        <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container flex items-center justify-center">
+            <i data-lucide="kanban" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">List, board &amp; calendar</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Toggle between structured lists, Kanban columns, and weekly schedules without losing context.</p>
+        </article>
+
+        <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container flex items-center justify-center">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Calm team analytics</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Track weekly velocity, spot overdue bottlenecks early, and keep sprints predictable.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pricing / CTA Strip -->
+    <section id="pricing" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pb-section">
+      <div id="workflow" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Free for individuals. $8/user for small teams.</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Start in seconds with unlimited tasks, light &amp; dark themes, and full team collaboration.</p>
+        </div>
+        <a href="../auth/Auth.html" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity shrink-0">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Get started free</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant py-gutter-lg">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <p class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="caption">© 2026 TaskHub Inc. Calm productivity for modern teams.</p>
+      <div class="flex items-center gap-gutter-lg">
+        <a href="#" class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="caption">Privacy</a>
+        <a href="#" class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="caption">Terms</a>
+        <a href="#" class="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="caption">Changelog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      try {
+        if (localStorage.getItem('taskhub-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('taskhub-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+    });
+  </script>
+
+
+</body></html>
