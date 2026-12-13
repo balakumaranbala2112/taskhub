@@ -1,410 +1,339 @@
 # TaskHub
 
-A full-stack TypeScript task and project management application built on the MERN stack (MongoDB, Express, React, Node.js) with Redis caching, session management, and rate limiting.
+A full-stack TypeScript task and project management application structured as an independent **client / server monorepo** on the MERN stack (MongoDB, Express, React, Node.js) with Redis caching, session management, and rate limiting.
 
 ---
 
 ## Table of Contents
 
 1. [Project Overview](#project-overview)
-2. [Screenshots](#screenshots)
-3. [Features](#features)
-4. [Technology Stack](#technology-stack)
-5. [Architecture Overview](#architecture-overview)
-6. [Project Folder Structure](#project-folder-structure)
-7. [Prerequisites](#prerequisites)
-8. [Installation](#installation)
-9. [Environment Configuration](#environment-configuration)
-10. [MongoDB Setup](#mongodb-setup)
-11. [Redis Setup](#redis-setup)
-12. [Docker Compose Instructions](#docker-compose-instructions)
-13. [Running Locally from a Fresh Clone](#running-locally-from-a-fresh-clone)
-14. [Building and Running in Production](#building-and-running-in-production)
-15. [API Documentation](#api-documentation)
-16. [Authentication & Security](#authentication--security)
-17. [Database Models](#database-models)
-18. [Troubleshooting](#troubleshooting)
-19. [Git Workflow & Contributing](#git-workflow--contributing)
-20. [License](#license)
+2. [Features](#features)
+3. [Technology Stack](#technology-stack)
+4. [Complete Folder Structure](#complete-folder-structure)
+5. [Prerequisites](#prerequisites)
+6. [Installation Instructions](#installation-instructions)
+7. [Environment Variable Configuration](#environment-variable-configuration)
+8. [MongoDB and Redis Startup](#mongodb-and-redis-startup)
+9. [Frontend Startup](#frontend-startup)
+10. [Backend Startup](#backend-startup)
+11. [Development Workflow](#development-workflow)
+12. [API Endpoints](#api-endpoints)
+13. [Production Build](#production-build)
+14. [Production Startup & Hosting Strategy](#production-startup--hosting-strategy)
+15. [Security Notes](#security-notes)
+16. [Troubleshooting](#troubleshooting)
 
 ---
 
 ## Project Overview
 
-TaskHub provides a focused workspace for individuals and small teams to organize projects, track tasks across list, Kanban board, and calendar views, monitor weekly throughput, and search across their workspace using a global command palette (`⌘K` / `Ctrl+K`).
+TaskHub is a focused project and task management workspace. It separates the React/Vite SPA (`client/`) and the Express/Mongoose/Redis REST API (`server/`) into two independent npm packages with separate `package.json`, `package-lock.json`, `tsconfig.json`, and `.env` configurations.
 
-The backend runs a layered Express + TypeScript API backed by **MongoDB** (via Mongoose) for persistent storage and **Redis** (via `ioredis`) for response caching, JWT session revocation, fixed-window rate limiting, recent search history, and notification read watermarks.
-
----
-
-## Screenshots
-
-> **Note:** Add actual captured screenshots to `docs/screenshots/` and replace the placeholder paths below when publishing.
-
-| View | Expected Screenshot Path | Description |
-| :--- | :--- | :--- |
-| Landing Page | `docs/screenshots/landing.png` | Public marketing view with product preview and theme toggle |
-| Dashboard | `docs/screenshots/dashboard.png` | KPI cards, sprint progress ring, today's focus, projects, and activity |
-| My Tasks (List & Board) | `docs/screenshots/tasks-board.png` | Toggleable list view and drag-and-drop Kanban board |
-| Task Detail Drawer | `docs/screenshots/task-drawer.png` | Slide-over task editor with subtasks and activity comments |
-| Calendar & Analytics | `docs/screenshots/analytics.png` | Monthly deadline calendar and 7-day velocity chart |
+In development, the frontend runs on `http://localhost:5173` and forwards `/api/*` requests through Vite's development proxy to the Express API running on `http://localhost:3000`.
 
 ---
 
 ## Features
 
-- **Public Landing & Auth Flows**: Landing page, email/password sign-up and sign-in, and one-click live demo workspace (`/api/auth/demo`).
-- **Persistent Sessions**: `HttpOnly` cookie-based JWT sessions verified against Redis and restored automatically via `GET /api/auth/me` on browser refresh.
-- **Dashboard**: Sprint progress ring, weekly completion KPIs, overdue tracking, today's focus list, active project summaries, and recent workspace activity.
-- **Task Management**: Create, update, complete, and delete tasks; switch between List and drag-and-drop Kanban Board views; manage subtasks and threaded comments in the Task Detail Drawer.
-- **Project Management**: Create and filter projects with status tracking (`On track`, `In review`, `At risk`), progress rings, and team member assignments.
-- **Calendar View**: Monthly deadline grid showing tasks and project due dates with quick-create on any day.
-- **Analytics & Activity**: 7-day velocity bar chart, completion rate metrics, and chronological workspace activity log.
-- **Command Palette (`⌘K` / `Ctrl+K`)**: Instant task/project search, quick actions (`Shift+C` to create task), view navigation, and Redis-backed recent searches.
-- **Notifications**: Activity feed with Redis-backed unread watermark tracking.
-- **Settings & Themes**: Profile management, light/dark theme polarity, daily digest preference, sign out, and workspace data reset.
+- **Landing, Sign Up, Sign In & Demo Workspace**: Email/password registration and login plus one-click live demo login (`/api/auth/demo`).
+- **Persistent Sessions**: `HttpOnly` cookie-based JWT sessions validated against Redis and restored on refresh via `GET /api/auth/me`.
+- **Dashboard**: KPI cards, sprint progress ring, today's focus tasks, active project progress, and recent activity feed.
+- **My Tasks (List & Kanban Board)**: Toggle between structured table view and drag-and-drop Kanban columns (`To Do`, `In Progress`, `Completed`).
+- **Task Detail Drawer**: Inline editing of title, description, assignee, priority, due date, subtasks, and threaded comments.
+- **Projects Overview**: Project status tracking (`On track`, `In review`, `At risk`), completion rings, and member avatars.
+- **Calendar View**: Monthly deadline grid for tasks and projects with quick-create on any date.
+- **Analytics & Activity**: 7-day velocity chart, cycle time metrics, and activity log.
+- **Command Palette (`⌘K` / `Ctrl+K`)**: Global search across tasks and projects, quick actions (`Shift+C`), view jumping, and Redis-persisted recent searches.
+- **Notifications & Settings**: Activity notification menu with Redis read watermarks, profile management, light/dark themes, and workspace data reset.
 
 ---
 
 ## Technology Stack
 
-- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React
-- **Backend**: Node.js, Express 4, TypeScript (`tsx` in development, `esbuild` bundle in production), Zod, Helmet, CORS, `cookie-parser`
-- **Database**: MongoDB 7 with Mongoose 9 ODM
-- **Cache & Session Store**: Redis 7 (`ioredis`, with optional `ioredis-mock` in development when `REDIS_URL` is unset)
-- **Authentication & Crypto**: JSON Web Tokens (`jsonwebtoken`) in `HttpOnly` cookies, `bcryptjs` password hashing, double-submit CSRF token protection
+- **Frontend (`client/`)**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React
+- **Backend (`server/`)**: Node.js, Express 4, TypeScript (`tsx` in development, `esbuild` bundle in production), Zod, Helmet, CORS, `cookie-parser`
+- **Database**: MongoDB 7 with Mongoose 9
+- **Cache & Session Store**: Redis 7 (`ioredis`, with `ioredis-mock` option when `REDIS_URL` is unset in development)
+- **Auth & Security**: `jsonwebtoken` in `HttpOnly` cookies, double-submit CSRF tokens, `bcryptjs`
 
 ---
 
-## Architecture Overview
-
-```
-Browser (React 19 + Vite)
-   │  fetch(..., { credentials: 'include', headers: { 'X-CSRF-Token': ... } })
-   ▼
-Express Server (server/index.ts)
-   ├── Middleware: helmet, cors, cookie-parser, express.json, requireAuth, requireCsrf, redisRateLimiter
-   ├── Routes (server/routes/*) -> Validators (Zod) -> Controllers -> Services
-   ├── MongoDB (Mongoose): Users, Projects, Tasks, Activities
-   └── Redis (ioredis): Active session JTIs, dashboard/tasks/projects/analytics cache,
-                        rate limits, recent searches, notification read watermarks
-```
-
-Detailed documentation:
-- [System Architecture](docs/architecture/system-architecture.md)
-- [API Documentation](docs/api/api-documentation.md)
-- [Security Architecture](docs/security/security.md)
-
----
-
-## Project Folder Structure
+## Complete Folder Structure
 
 ```text
 taskhub/
+├── client/                              # Independent React + Vite frontend
+│   ├── src/
+│   │   ├── app/
+│   │   │   └── App.tsx
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   └── ui/
+│   │   │       ├── Avatar.tsx
+│   │   │       └── StatusBadge.tsx
+│   │   ├── features/
+│   │   │   ├── analytics/
+│   │   │   │   ├── AnalyticsPage.tsx
+│   │   │   │   └── analyticsService.ts
+│   │   │   ├── auth/
+│   │   │   │   ├── AuthPage.tsx
+│   │   │   │   ├── LandingPage.tsx
+│   │   │   │   └── authService.ts
+│   │   │   ├── calendar/
+│   │   │   │   └── CalendarPage.tsx
+│   │   │   ├── dashboard/
+│   │   │   │   ├── DashboardPage.tsx
+│   │   │   │   └── dashboardService.ts
+│   │   │   ├── notifications/
+│   │   │   │   ├── NotificationMenu.tsx
+│   │   │   │   └── notificationsService.ts
+│   │   │   ├── projects/
+│   │   │   │   ├── NewProjectModal.tsx
+│   │   │   │   ├── ProjectsPage.tsx
+│   │   │   │   └── projectsService.ts
+│   │   │   ├── search/
+│   │   │   │   ├── CommandPalette.tsx
+│   │   │   │   └── searchService.ts
+│   │   │   ├── settings/
+│   │   │   │   ├── SettingsPage.tsx
+│   │   │   │   └── settingsService.ts
+│   │   │   └── tasks/
+│   │   │       ├── MyTasksPage.tsx
+│   │   │       ├── NewTaskModal.tsx
+│   │   │       ├── TaskDetailDrawer.tsx
+│   │   │       └── tasksService.ts
+│   │   ├── layouts/
+│   │   │   └── WorkspaceShell.tsx
+│   │   ├── lib/
+│   │   │   ├── apiClient.ts
+│   │   │   └── format.ts
+│   │   ├── styles/
+│   │   │   └── index.css
+│   │   ├── types/
+│   │   │   └── index.ts
+│   │   ├── main.tsx
+│   │   └── vite-env.d.ts
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+│
+├── server/                              # Independent Node.js + Express backend
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── db.ts
+│   │   │   ├── env.ts
+│   │   │   ├── redis.ts
+│   │   │   └── seedData.ts
+│   │   ├── controllers/
+│   │   │   ├── analyticsController.ts
+│   │   │   ├── authController.ts
+│   │   │   ├── dashboardController.ts
+│   │   │   ├── notificationController.ts
+│   │   │   ├── projectController.ts
+│   │   │   ├── searchController.ts
+│   │   │   └── taskController.ts
+│   │   ├── middleware/
+│   │   │   ├── auth.ts
+│   │   │   ├── csrf.ts
+│   │   │   ├── errorHandler.ts
+│   │   │   ├── rateLimit.ts
+│   │   │   └── validate.ts
+│   │   ├── models/
+│   │   │   ├── Activity.ts
+│   │   │   ├── Project.ts
+│   │   │   ├── Task.ts
+│   │   │   └── User.ts
+│   │   ├── routes/
+│   │   │   ├── authRoutes.ts
+│   │   │   ├── index.ts
+│   │   │   └── workspaceRoutes.ts
+│   │   ├── services/
+│   │   │   ├── activityService.ts
+│   │   │   ├── analyticsService.ts
+│   │   │   ├── authService.ts
+│   │   │   ├── cacheService.ts
+│   │   │   ├── dashboardService.ts
+│   │   │   ├── notificationService.ts
+│   │   │   ├── projectService.ts
+│   │   │   ├── searchService.ts
+│   │   │   ├── seedService.ts
+│   │   │   ├── taskService.ts
+│   │   │   └── userService.ts
+│   │   ├── utils/
+│   │   │   ├── AppError.ts
+│   │   │   └── asyncHandler.ts
+│   │   ├── validators/
+│   │   │   ├── authValidators.ts
+│   │   │   ├── projectValidators.ts
+│   │   │   └── taskValidators.ts
+│   │   └── index.ts
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   └── tsconfig.json
+│
 ├── docs/
 │   ├── api/
 │   │   └── api-documentation.md
 │   ├── architecture/
 │   │   └── system-architecture.md
-│   ├── design-reference/              # Original HTML visual references
+│   ├── design-reference/
 │   └── security/
 │       └── security.md
-├── server/
-│   ├── config/
-│   │   ├── db.ts                      # Mongoose connection lifecycle
-│   │   ├── env.ts                     # Zod environment variable validation
-│   │   ├── redis.ts                   # Redis / ioredis-mock initialization & health check
-│   │   └── seedData.ts                # Demo team members & initial workspace seed templates
-│   ├── controllers/
-│   │   ├── analyticsController.ts
-│   │   ├── authController.ts
-│   │   ├── dashboardController.ts
-│   │   ├── notificationController.ts
-│   │   ├── projectController.ts
-│   │   ├── searchController.ts
-│   │   └── taskController.ts
-│   ├── middleware/
-│   │   ├── auth.ts                    # HttpOnly cookie + Bearer JWT verification & cookie helpers
-│   │   ├── csrf.ts                    # Double-submit CSRF protection for cookie auth
-│   │   ├── errorHandler.ts            # Centralized 404 & error formatting middleware
-│   │   ├── rateLimit.ts               # Redis fixed-window rate limiter
-│   │   └── validate.ts                # Zod request body validation middleware
-│   ├── models/
-│   │   ├── Activity.ts
-│   │   ├── Project.ts
-│   │   ├── Task.ts
-│   │   └── User.ts
-│   ├── routes/
-│   │   ├── authRoutes.ts
-│   │   ├── index.ts                   # /api/health, /api/auth, and workspace routes
-│   │   └── workspaceRoutes.ts
-│   ├── services/
-│   │   ├── activityService.ts
-│   │   ├── analyticsService.ts
-│   │   ├── authService.ts
-│   │   ├── cacheService.ts            # Redis cache-aside, sessions, rate limits, searches, watermarks
-│   │   ├── dashboardService.ts
-│   │   ├── notificationService.ts
-│   │   ├── projectService.ts
-│   │   ├── searchService.ts
-│   │   ├── seedService.ts
-│   │   ├── taskService.ts
-│   │   └── userService.ts
-│   ├── utils/
-│   │   ├── AppError.ts
-│   │   └── asyncHandler.ts
-│   ├── validators/
-│   │   ├── authValidators.ts
-│   │   ├── projectValidators.ts
-│   │   └── taskValidators.ts
-│   └── index.ts                       # Backend entry point
-├── src/
-│   ├── app/
-│   │   └── App.tsx                    # Root router, session restoration, global modals & state
-│   ├── assets/                        # Static assets
-│   ├── components/
-│   │   └── ui/
-│   │       ├── Avatar.tsx
-│   │       └── StatusBadge.tsx
-│   ├── features/
-│   │   ├── analytics/
-│   │   │   ├── AnalyticsPage.tsx
-│   │   │   └── analyticsService.ts
-│   │   ├── auth/
-│   │   │   ├── AuthPage.tsx
-│   │   │   ├── LandingPage.tsx
-│   │   │   └── authService.ts
-│   │   ├── calendar/
-│   │   │   └── CalendarPage.tsx
-│   │   ├── dashboard/
-│   │   │   ├── DashboardPage.tsx
-│   │   │   └── dashboardService.ts
-│   │   ├── notifications/
-│   │   │   ├── NotificationMenu.tsx
-│   │   │   └── notificationsService.ts
-│   │   ├── projects/
-│   │   │   ├── NewProjectModal.tsx
-│   │   │   ├── ProjectsPage.tsx
-│   │   │   └── projectsService.ts
-│   │   ├── search/
-│   │   │   ├── CommandPalette.tsx
-│   │   │   └── searchService.ts
-│   │   ├── settings/
-│   │   │   ├── SettingsPage.tsx
-│   │   │   └── settingsService.ts
-│   │   └── tasks/
-│   │       ├── MyTasksPage.tsx
-│   │       ├── NewTaskModal.tsx
-│   │       ├── TaskDetailDrawer.tsx
-│   │       └── tasksService.ts
-│   ├── layouts/
-│   │   └── WorkspaceShell.tsx
-│   ├── lib/
-│   │   ├── apiClient.ts               # Fetch wrapper with credentials, CSRF header, and ApiError
-│   │   └── format.ts                  # Date and relative timestamp formatting helpers
-│   ├── styles/
-│   │   └── index.css                  # Tailwind v4 theme tokens and typography utilities
-│   ├── types/
-│   │   └── index.ts                   # Shared TypeScript interfaces
-│   └── main.tsx                       # React root mount
-├── .env.example
+│
 ├── .gitignore
 ├── docker-compose.yml
-├── index.html
-├── package.json
-├── README.md
-├── tsconfig.json
-└── vite.config.ts
+└── README.md
 ```
 
 ---
 
 ## Prerequisites
 
-- **Node.js** `>= 20` (tested on Node `v24.22.0`)
-- **npm** `>= 10`
-- **Docker & Docker Compose** (recommended for running MongoDB 7 and Redis 7 locally), or standalone local/cloud MongoDB and Redis instances.
+For **WSL Ubuntu / Linux**:
+
+- **Node.js** `>= 20` and **npm** `>= 10`
+- **Docker** and **Docker Compose v2** (`docker compose`) for MongoDB 7 and Redis 7 (or standalone local/Atlas MongoDB & Redis instances)
 
 ---
 
-## Installation
+## Installation Instructions
 
-Clone the repository and install dependencies:
+Clone the repository and install dependencies **separately** in `client/` and `server/`:
 
 ```bash
 git clone <repository-url>
 cd taskhub
+
+# Install frontend dependencies
+cd client
+npm install
+
+# Install backend dependencies
+cd ../server
 npm install
 ```
 
 ---
 
-## Environment Configuration
+## Environment Variable Configuration
 
-Copy `.env.example` to `.env`:
+Create `.env` files from each template:
 
 ```bash
-cp .env.example .env
+cp client/.env.example client/.env
+cp server/.env.example server/.env
 ```
 
-On Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Update `.env` with your environment settings:
+### Frontend (`client/.env`)
 
 | Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `NODE_ENV` | No | `development` | Runtime mode: `development`, `production`, or `test`. |
-| `PORT` | No | `3000` | HTTP port the Express server binds to. |
-| `APP_URL` | No | `http://localhost:3000` | Allowed external origin for CORS with credentials. |
-| `MONGODB_URI` | **Yes** | — | MongoDB connection URI (e.g. `mongodb://localhost:27017/taskhub`). Server fails fast on startup if missing or unreachable. |
-| `REDIS_URL` | Prod: **Yes** / Dev: Optional | — | Redis connection URI (e.g. `redis://localhost:6379`). In development, omitting `REDIS_URL` runs `ioredis-mock` in memory; if `REDIS_URL` is set, connectivity is verified via `PING`. |
-| `JWT_SECRET` | Prod: **Yes** / Dev: Recommended | Ephemeral random secret in dev | Signing key for JWT session cookies (minimum 16 characters in production). |
-| `COOKIE_SECURE` | No | `true` in prod, `false` in dev | Set `COOKIE_SECURE=false` only when testing a production build locally over plain `http://localhost`. |
+| `VITE_API_BASE_URL` | No | *(empty)* | Leave empty in local development so `/api` goes through the Vite proxy to `http://localhost:3000`. Set to the backend origin (e.g. `https://api.example.com`) only when deploying frontend and backend on separate origins. |
 
-> Never commit `.env` files. `.gitignore` excludes `.env` and `.env.*` while preserving `.env.example`.
+### Backend (`server/.env`)
 
----
-
-## MongoDB Setup
-
-TaskHub requires a real MongoDB instance for persistence. There is no silent in-memory database fallback.
-
-- **Via Docker Compose** (recommended): `docker compose up -d mongodb` starts MongoDB 7 on `localhost:27017` with persistent volume `taskhub_mongo_data`.
-- **Via local MongoDB or MongoDB Atlas**: Set `MONGODB_URI` in `.env` to your connection string (for example `mongodb://localhost:27017/taskhub` or an Atlas `mongodb+srv://...` URI).
+| Variable | Required | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `NODE_ENV` | No | `development` | `development`, `production`, or `test`. |
+| `PORT` | No | `3000` | Port Express listens on. |
+| `CLIENT_URL` | No | `http://localhost:5173` | Frontend origin allowed by CORS (`credentials: true`). |
+| `MONGODB_URI` | **Yes** | — | MongoDB connection string (e.g. `mongodb://localhost:27017/taskhub`). In development only, `MONGODB_URI=memory` starts an ephemeral `mongodb-memory-server`. |
+| `REDIS_URL` | Prod: **Yes** / Dev: Optional | — | Redis connection string (e.g. `redis://localhost:6379`). When unset in development, `ioredis-mock` runs in memory. |
+| `JWT_SECRET` | Prod: **Yes** / Dev: Recommended | Ephemeral secret in dev | JWT signing secret (minimum 16 chars in production). |
+| `COOKIE_SECURE` | No | `true` in prod, `false` in dev | Override cookie `Secure` flag (`false` only when testing production builds locally over plain `http://localhost`). |
 
 ---
 
-## Redis Setup
+## MongoDB and Redis Startup
 
-TaskHub uses Redis for active JWT session tracking, API response caching, rate limiting, recent Command Palette searches, and notification read watermarks.
-
-- **Via Docker Compose** (recommended): `docker compose up -d redis` starts Redis 7 Alpine with AOF persistence (`--appendonly yes`) on `localhost:6379` using volume `taskhub_redis_data`.
-- **Development without Redis**: If `REDIS_URL` is left empty in `NODE_ENV=development`, TaskHub explicitly starts `ioredis-mock` in memory and reports `"redis": "ioredis-mock"` on `/api/health`. In `NODE_ENV=production`, `REDIS_URL` is mandatory.
-
----
-
-## Docker Compose Instructions
-
-Start MongoDB and Redis containers in the background:
+Start MongoDB and Redis from the repository root using Docker Compose:
 
 ```bash
-docker compose up -d mongodb redis
+docker compose up -d
 ```
 
-Check container health:
+Verify both containers are running and healthy:
 
 ```bash
 docker compose ps
 ```
 
-Stop services **while preserving database and Redis volumes**:
+Stop containers without deleting named volumes (`taskhub_mongo_data`, `taskhub_redis_data`):
 
 ```bash
 docker compose stop
 ```
 
-Or stop and remove containers without deleting named volumes:
+---
+
+## Frontend Startup
+
+In **Terminal 1**, start the Vite React development server:
 
 ```bash
-docker compose down
+cd client
+npm run dev
 ```
 
-> Avoid passing `-v` (`docker compose down -v`) unless you intend to permanently erase `taskhub_mongo_data` and `taskhub_redis_data`.
+- Runs on: **http://localhost:5173**
+- Automatically proxies `/api/*` requests to `http://localhost:3000`.
 
 ---
 
-## Running Locally from a Fresh Clone
+## Backend Startup
 
-1. **Clone and install**:
-   ```bash
-   git clone <repository-url>
-   cd taskhub
-   npm install
-   ```
-2. **Start MongoDB and Redis**:
-   ```bash
-   docker compose up -d mongodb redis
-   ```
-3. **Configure environment variables**:
-   ```bash
-   cp .env.example .env
-   ```
-   Ensure `MONGODB_URI=mongodb://localhost:27017/taskhub` and `REDIS_URL=redis://localhost:6379` are set, and replace `JWT_SECRET` with a random string.
-4. **Start the development server** (Express API + Vite HMR middleware):
-   ```bash
-   npm run dev
-   ```
-5. **Open the app and verify health**:
-   - App URL: `http://localhost:3000`
-   - Health endpoint:
-     ```bash
-     curl http://localhost:3000/api/health
-     ```
-     Expected response (`200 OK`):
-     ```json
-     {
-       "status": "ok",
-       "database": "mongodb",
-       "redis": "redis",
-       "redisHealthy": true
-     }
-     ```
-6. **Stop the development server**: Press `Ctrl+C` in the terminal.
+In **Terminal 2**, start the Express API server:
+
+```bash
+cd server
+npm run dev
+```
+
+- Runs on: **http://localhost:3000**
+- API base URL: **http://localhost:3000/api**
+- Verify health check:
+  ```bash
+  curl http://localhost:3000/api/health
+  ```
+  Expected response (`200 OK`):
+  ```json
+  {
+    "status": "ok",
+    "database": "mongodb",
+    "redis": "redis",
+    "redisHealthy": true
+  }
+  ```
 
 ---
 
-## Building and Running in Production
+## Development Workflow
 
-Build both the Vite frontend bundle (`dist/`) and the esbuild Node server bundle (`dist-server/index.js`):
+Frontend and backend run in **two separate terminals**:
 
-```bash
-npm run build
-```
+1. **Databases**: `docker compose up -d` (from the repo root)
+2. **Terminal 1 (Backend)**: `cd server && npm run dev` (`http://localhost:3000`)
+3. **Terminal 2 (Frontend)**: `cd client && npm run dev` (`http://localhost:5173`)
+4. Open `http://localhost:5173` in your browser. Vite HMR reloads React changes immediately, and API calls to `/api/*` are proxied to port `3000` with cookies preserved.
 
-Verify TypeScript types across frontend and backend:
-
-```bash
-npm run lint
-```
-
-Start the production server:
-
-On Linux / macOS:
+Run TypeScript typechecks in each package:
 
 ```bash
-NODE_ENV=production npm run start
+cd client && npm run lint
+cd server && npm run lint
 ```
-
-On Windows PowerShell:
-
-```powershell
-$env:NODE_ENV="production"; npm run start
-```
-
-> **Note:** In production (`NODE_ENV=production`), `MONGODB_URI`, `REDIS_URL`, and a non-placeholder `JWT_SECRET` (at least 16 characters) are required. If testing production mode locally over plain `http://localhost`, set `COOKIE_SECURE=false` in `.env` so browsers send the session cookie over HTTP.
-
-Available `package.json` scripts:
-- `npm run dev` — Run `server/index.ts` with `tsx` and Vite dev middleware.
-- `npm run build:client` — Build production frontend assets into `dist/`.
-- `npm run build:server` — Bundle production backend into `dist-server/index.js`.
-- `npm run build` — Run `build:client` and `build:server`.
-- `npm run start` — Start compiled production server (`node dist-server/index.js`).
-- `npm run preview` — Preview built Vite frontend assets.
-- `npm run lint` / `npm run typecheck` — Run `tsc --noEmit` across `src/` and `server/`.
-- `npm run clean` — Remove `dist/` and `dist-server/`.
 
 ---
 
-## API Documentation
+## API Endpoints
 
-All API routes are mounted under `/api`. See [docs/api/api-documentation.md](docs/api/api-documentation.md) for full request/response schemas, headers, and error formats.
+Full request/response documentation is available in [docs/api/api-documentation.md](docs/api/api-documentation.md).
 
-Key endpoints:
-- `GET /api/health` — MongoDB and Redis readiness check
+- `GET /api/health` — Database & Redis connectivity status
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/demo`, `POST /api/auth/logout`, `GET /api/auth/me`
 - `PATCH /api/auth/profile`, `DELETE /api/auth/workspace`
 - `GET /api/dashboard`
@@ -416,58 +345,66 @@ Key endpoints:
 
 ---
 
-## Authentication & Security
+## Production Build
 
-- **HttpOnly JWT Cookie**: Login, registration, and demo login set a signed JWT in the `taskhub_session` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` in production). The JWT is never stored in `localStorage`, `sessionStorage`, or frontend JavaScript variables.
-- **Session Revocation**: Each JWT carries a unique `jti` stored in Redis (`taskhub:session:<jti>`). Logging out revokes the `jti` in Redis and clears auth cookies.
-- **CSRF Protection**: State-changing cookie-authenticated requests (`POST`, `PATCH`, `DELETE`) verify the `X-CSRF-Token` header against the `taskhub_csrf` cookie via timing-safe comparison.
-- **Input Validation & Ownership Isolation**: Request bodies are validated with Zod (`server/validators/*`), and all project/task/activity queries filter by the authenticated user's `ownerId`.
+Build each application independently:
 
-See [docs/security/security.md](docs/security/security.md) for the full security specification.
+```bash
+# Build frontend into client/dist/
+cd client
+npm run build
+
+# Build backend into server/dist/index.js
+cd ../server
+npm run build
+```
 
 ---
 
-## Database Models
+## Production Startup & Hosting Strategy
 
-Mongoose schemas live in `server/models/`:
-- **User** (`server/models/User.ts`): `name`, `email` (unique), `passwordHash`, `role`, `avatar`, `dailyDigest`, `theme` (`light` | `dark`), timestamps.
-- **Project** (`server/models/Project.ts`): `name`, `description`, `status` (`On track` | `In review` | `At risk`), `dueDate`, `memberIds`, `ownerId` (indexed), timestamps.
-- **Task** (`server/models/Task.ts`): `code`, `title`, `description`, `projectId` (indexed), `status` (`To Do` | `In Progress` | `Completed`), `priority` (`High` | `Medium` | `Low` | `Overdue`), `dueDate`, `assigneeId`, `ownerId` (indexed), embedded `subtasks[]` and `comments[]`, `completedAt`, timestamps.
-- **Activity** (`server/models/Activity.ts`): `ownerId` (indexed), `actorId`, `actorName`, `actorAvatar`, `message`, optional `taskId` and `projectId`, timestamps.
+The backend has **no dependency on Vite** in production (`server/package.json` does not include `vite`). Two deployment topologies are supported:
+
+### Option A: Combined Deployment (Express serves `client/dist/`)
+
+When `client/dist/index.html` is present alongside `server/`, `server/dist/index.js` automatically serves the compiled static frontend and SPA fallback alongside `/api/*` on `PORT`:
+
+```bash
+# Ensure client/dist and server/dist are built, and server/.env has NODE_ENV=production
+cd server
+NODE_ENV=production npm start
+```
+
+### Option B: Separate Deployment (Static Frontend + Standalone API Server)
+
+1. Deploy `client/dist/` to any static host or run `cd client && npm run preview`, configuring `VITE_API_BASE_URL` at build time to the backend URL (e.g. `https://api.example.com`).
+2. Deploy `server/` independently with `CLIENT_URL` set to the frontend origin and run:
+   ```bash
+   cd server
+   NODE_ENV=production npm start
+   ```
+
+> **Local HTTP production check:** If testing production mode locally over plain `http://localhost`, set `COOKIE_SECURE=false` in `server/.env` so cookies are accepted over HTTP.
+
+---
+
+## Security Notes
+
+- Session JWTs are stored exclusively in `HttpOnly`, `SameSite=Lax` cookies (`taskhub_session`), never in `localStorage`, `sessionStorage`, or frontend JS variables.
+- Every JWT carries a `jti` stored in Redis (`taskhub:session:<jti>`); `POST /api/auth/logout` revokes the session in Redis and clears cookies.
+- Mutating cookie-authenticated requests validate `X-CSRF-Token` against the `taskhub_csrf` cookie using `crypto.timingSafeEqual`.
+- Passwords are hashed with `bcryptjs` and all payloads are validated with Zod (`server/src/validators/`).
+- See [docs/security/security.md](docs/security/security.md) and [docs/architecture/system-architecture.md](docs/architecture/system-architecture.md) for full details.
 
 ---
 
 ## Troubleshooting
 
-- **Server exits with `Invalid environment configuration: MONGODB_URI is required`**:
-  Ensure `.env` exists (`cp .env.example .env`) and `MONGODB_URI` is populated.
-- **Server exits with `Failed to connect to MongoDB`**:
-  Start MongoDB (`docker compose up -d mongodb redis`) or verify your `MONGODB_URI` host, port, and credentials.
-- **Server exits with `Failed to connect to Redis at REDIS_URL`**:
-  Start Redis (`docker compose up -d redis`), or in local development leave `REDIS_URL=` empty to use `ioredis-mock`.
-- **Login succeeds but browser refreshes back to login when testing production build over `http://localhost`**:
-  Set `COOKIE_SECURE=false` in `.env` when serving production builds over non-TLS `http://localhost`.
-- **Port already in use (`EADDRINUSE`)**:
-  Change `PORT` in `.env` (for example `PORT=3001`) or stop the conflicting process.
-
----
-
-## Git Workflow & Contributing
-
-1. Create a feature branch from `main`:
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
-2. Make focused, well-typed changes and run verification before committing:
-   ```bash
-   npm run lint
-   npm run build
-   ```
-3. Keep commits clear and atomic, and never commit `.env` or secret keys.
-4. Open a pull request describing the change and test results.
-
----
-
-## License
-
-This project is private (`"private": true` in `package.json`). Update this section if you choose an open-source license such as MIT or Apache-2.0.
+- **Backend exits with `MONGODB_URI is required` or `Failed to connect to MongoDB`**:
+  Start Docker containers (`docker compose up -d`) and verify `server/.env` has `MONGODB_URI=mongodb://localhost:27017/taskhub` (or `MONGODB_URI=memory` for ephemeral local dev).
+- **Backend exits with `Failed to connect to Redis at REDIS_URL`**:
+  Verify Redis is running (`docker compose ps`), or clear `REDIS_URL=` in `server/.env` during development to use `ioredis-mock`.
+- **Frontend `/api/*` requests fail with `ECONNREFUSED` in Vite**:
+  Ensure the backend is running in a second terminal on port `3000` (`cd server && npm run dev`).
+- **Cookies not persisting in production check on `http://localhost`**:
+  Set `COOKIE_SECURE=false` in `server/.env` when testing without HTTPS.

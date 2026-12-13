@@ -16,7 +16,7 @@
 
 ## 2. CSRF Protection
 
-- Cookie-authenticated mutating requests (`POST`, `PUT`, `PATCH`, `DELETE`) pass through `requireCsrf` ([server/middleware/csrf.ts](../../server/middleware/csrf.ts)).
+- Cookie-authenticated mutating requests (`POST`, `PUT`, `PATCH`, `DELETE`) pass through `requireCsrf` ([server/src/middleware/csrf.ts](../../server/src/middleware/csrf.ts)).
 - The server sets a readable `taskhub_csrf` cookie (`SameSite=Lax`) alongside `taskhub_session`.
 - The frontend `apiClient` reads `taskhub_csrf` and sends it in the `X-CSRF-Token` header on mutating requests.
 - `requireCsrf` compares the header and cookie values using `crypto.timingSafeEqual` and rejects mismatches with `403 CSRF_INVALID`.
@@ -26,7 +26,7 @@
 ## 3. Tenant & Data Isolation
 
 - Every `Project`, `Task`, and `Activity` document in MongoDB includes an indexed `ownerId` field matching the authenticated user's `User._id`.
-- All queries, updates, and deletions scope explicitly by `{ _id, ownerId }` or `{ ownerId }` inside backend services ([projectService.ts](../../server/services/projectService.ts), [taskService.ts](../../server/services/taskService.ts), [activityService.ts](../../server/services/activityService.ts)).
+- All queries, updates, and deletions scope explicitly by `{ _id, ownerId }` or `{ ownerId }` inside backend services ([projectService.ts](../../server/src/services/projectService.ts), [taskService.ts](../../server/src/services/taskService.ts), [activityService.ts](../../server/src/services/activityService.ts)).
 - Creating or moving a task verifies that the target `projectId` is a valid `ObjectId` owned by the requesting `ownerId`.
 - User profile responses pass through `sanitizeUser()` to strip `passwordHash` and internal fields.
 
@@ -34,7 +34,7 @@
 
 ## 4. Input Validation & Payload Limits
 
-- Request bodies are validated before reaching controllers using Zod schemas in [server/validators/](../../server/validators/):
+- Request bodies are validated before reaching controllers using Zod schemas in [server/src/validators/](../../server/src/validators/):
   - Strict string trimming and max length constraints (e.g., task titles `<= 200`, descriptions `<= 2000`, comments `<= 1000`).
   - Enum enforcement on task/project statuses and priorities.
   - Strict `YYYY-MM-DD` date regex checks.
@@ -47,8 +47,8 @@
 ## 5. HTTP Hardening, CORS & Rate Limiting
 
 - **Helmet**: Applied globally for security headers (`contentSecurityPolicy` and `frameguard` relaxed for preview iframe compatibility).
-- **CORS**: Restricted to `http://localhost:*`, `http://127.0.0.1:*`, `*.run.app`, and `APP_URL` with `credentials: true`. Wildcard `*` origins are never used.
-- **Redis Fixed-Window Rate Limiting** ([rateLimit.ts](../../server/middleware/rateLimit.ts)):
+- **CORS**: Restricted to `http://localhost:*`, `http://127.0.0.1:*`, `*.run.app`, `CLIENT_URL`, and optional `APP_URL` with `credentials: true`. Wildcard `*` origins are never used.
+- **Redis Fixed-Window Rate Limiting** ([rateLimit.ts](../../server/src/middleware/rateLimit.ts)):
   - `POST /api/auth/register`: 20 requests / 60s per IP
   - `POST /api/auth/login`: 30 requests / 60s per IP
   - `POST /api/auth/demo`: 60 requests / 60s per IP
@@ -60,6 +60,6 @@
 
 ## 6. Secret & Environment Hygiene
 
-- Required configuration (`MONGODB_URI`, and in production `REDIS_URL` and `JWT_SECRET`) is validated on startup via [env.ts](../../server/config/env.ts).
-- Production startup rejects missing or placeholder `JWT_SECRET` values.
+- Required configuration (`MONGODB_URI`, and in production `REDIS_URL` and `JWT_SECRET`) is validated on startup via [env.ts](../../server/src/config/env.ts).
+- Production startup rejects missing or placeholder `JWT_SECRET` values as well as `MONGODB_URI=memory`.
 - `.env` files are excluded from Git via `.gitignore`.

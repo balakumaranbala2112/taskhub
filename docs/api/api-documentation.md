@@ -50,7 +50,7 @@ Common codes: `BAD_REQUEST` (`400`), `VALIDATION_ERROR` (`400`), `INVALID_ID` (`
   "redisHealthy": true
 }
 ```
-(`redis` is `"redis"`, `"ioredis-mock"`, or `"disconnected"`.)
+(`database` is `"mongodb"`, `"mongodb-memory-server"`, or `"disconnected"`; `redis` is `"redis"`, `"ioredis-mock"`, or `"disconnected"`.)
 
 ---
 

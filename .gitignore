@@ -1,10 +1,27 @@
+# Dependencies
 node_modules/
-build/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
 dist/
 dist-server/
+build/
 coverage/
-.DS_Store
-*.log
+client/dist/
+server/dist/
+
+# Environment files
 .env
 .env.*
 !.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# OS & logs
+.DS_Store
+*.log

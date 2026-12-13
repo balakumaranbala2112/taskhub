@@ -32,7 +32,9 @@ export async function initDatabase(mongoUri: string): Promise<void> {
       throw new Error('Ephemeral mongodb-memory-server is not permitted in production.');
     }
     const { MongoMemoryServer } = await import('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
+    memoryServer = await MongoMemoryServer.create({
+      binary: { version: process.env.MONGOMS_VERSION || '7.0.14' },
+    });
     const uri = memoryServer.getUri();
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
     databaseMode = 'mongodb-memory-server';

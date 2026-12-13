@@ -10,6 +10,7 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 const CSRF_COOKIE_NAME = 'taskhub_csrf';
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -40,7 +41,8 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     }
   }
 
-  const res = await fetch(path, {
+  const url = API_BASE && path.startsWith('/') ? `${API_BASE}${path}` : path;
+  const res = await fetch(url, {
     ...options,
     credentials: 'include',
     headers,

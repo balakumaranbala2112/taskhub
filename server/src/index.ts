@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import fs from 'node:fs';
 import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -7,7 +8,7 @@ import helmet from 'helmet';
 import { closeDatabase, initDatabase } from './config/db.ts';
 import { loadEnv } from './config/env.ts';
 import { closeRedis, initRedis } from './config/redis.ts';
-import { errorHandler } from './middleware/errorHandler.ts';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { apiRouter } from './routes/index.ts';
 import { ensureDemoUser } from './services/seedService.ts';
 
@@ -17,7 +18,6 @@ async function startServer() {
 
   app.set('trust proxy', 1);
 
-  // Security headers compatible with local dev & preview
   app.use(
     helmet({
       contentSecurityPolicy: false,
@@ -34,6 +34,7 @@ async function startServer() {
           origin.startsWith('http://localhost:') ||
           origin.startsWith('http://127.0.0.1:') ||
           origin.endsWith('.run.app') ||
+          origin === config.clientUrl ||
           (config.appUrl && origin === config.appUrl)
         ) {
           return callback(null, true);
@@ -56,31 +57,37 @@ async function startServer() {
   // REST API routes
   app.use('/api', apiRouter);
 
-  // Vite dev middleware or production static assets
-  if (!config.isProduction) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+  // Combined production hosting: serve client/dist if built alongside server/
+  const clientDistPath = path.resolve(import.meta.dirname, '..', '..', 'client', 'dist');
+  const clientIndexHtml = path.join(clientDistPath, 'index.html');
+
+  if (config.isProduction && fs.existsSync(clientIndexHtml)) {
+    app.use(express.static(clientDistPath));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      res.sendFile(clientIndexHtml);
     });
+  } else if (!config.isProduction) {
+    app.get('/', (_req, res) => {
+      res.json({
+        name: 'TaskHub API Server',
+        status: 'running',
+        clientUrl: config.clientUrl,
+        healthUrl: '/api/health',
+      });
+    });
+  } else {
+    app.use(notFoundHandler);
   }
 
   // Centralized error handling middleware (must be registered last)
   app.use(errorHandler);
 
   const server = app.listen(config.port, '0.0.0.0', () => {
-    console.log(`[TaskHub] Server running on http://localhost:${config.port} (${config.nodeEnv})`);
+    console.log(`[TaskHub API] Server running on http://localhost:${config.port} (${config.nodeEnv})`);
   });
 
   const shutdown = async (signal: string) => {
-    console.log(`[TaskHub] Received ${signal}, shutting down gracefully...`);
+    console.log(`[TaskHub API] Received ${signal}, shutting down gracefully...`);
     server.close(async () => {
       await Promise.all([closeRedis(), closeDatabase()]);
       process.exit(0);
@@ -92,6 +99,6 @@ async function startServer() {
 }
 
 startServer().catch((err) => {
-  console.error('[TaskHub] Failed to start server:', err instanceof Error ? err.message : err);
+  console.error('[TaskHub API] Failed to start server:', err instanceof Error ? err.message : err);
   process.exit(1);
 });

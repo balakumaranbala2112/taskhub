@@ -6,6 +6,7 @@ const PLACEHOLDER_JWT_SECRET = 'replace-with-a-random-32-character-secret';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  CLIENT_URL: z.string().trim().optional(),
   APP_URL: z.string().trim().optional(),
   MONGODB_URI: z.string({ error: 'MONGODB_URI is required' }).trim().min(1, 'MONGODB_URI is required'),
   REDIS_URL: z.string().trim().optional(),
@@ -17,6 +18,7 @@ export interface AppConfig {
   nodeEnv: 'development' | 'production' | 'test';
   isProduction: boolean;
   port: number;
+  clientUrl: string;
   appUrl?: string;
   mongodbUri: string;
   redisUrl?: string;
@@ -36,7 +38,7 @@ export function loadEnv(): AppConfig {
       .join('\n');
     throw new Error(
       `Invalid environment configuration:\n${issues}\n` +
-        'Copy .env.example to .env and ensure MongoDB (e.g. "docker compose up -d mongodb redis") is configured.'
+        'Copy server/.env.example to server/.env and ensure MongoDB (e.g. "docker compose up -d") is configured.'
     );
   }
 
@@ -61,7 +63,7 @@ export function loadEnv(): AppConfig {
   if (!jwtSecret) {
     jwtSecret = crypto.randomBytes(32).toString('hex');
     console.warn(
-      '[Config] JWT_SECRET is not set; generated an ephemeral secret for this process. Set JWT_SECRET in .env to persist sessions across restarts.'
+      '[Config] JWT_SECRET is not set; generated an ephemeral secret for this process. Set JWT_SECRET in server/.env to persist sessions across restarts.'
     );
   } else if (jwtSecret === PLACEHOLDER_JWT_SECRET) {
     console.warn(
@@ -76,6 +78,7 @@ export function loadEnv(): AppConfig {
     nodeEnv: raw.NODE_ENV,
     isProduction,
     port: raw.PORT,
+    clientUrl: raw.CLIENT_URL || 'http://localhost:5173',
     appUrl: raw.APP_URL || undefined,
     mongodbUri: raw.MONGODB_URI,
     redisUrl: raw.REDIS_URL || undefined,
