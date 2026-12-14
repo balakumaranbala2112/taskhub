@@ -18,8 +18,14 @@ export interface UserProfile {
   email: string;
   role: string;
   avatar: string;
-  dailyDigest: boolean;
   theme: 'light' | 'dark';
+  isDemo: boolean;
+}
+
+export interface WorkspaceInfo {
+  id: string;
+  name: string;
+  isDemo: boolean;
 }
 
 export interface TeamMember {
@@ -56,6 +62,7 @@ export interface TaskItem {
   dueDate: string;
   assigneeId: string;
   ownerId: string;
+  workspaceId?: string;
   subtasks: Subtask[];
   comments: TaskComment[];
   completedAt: string | null;
@@ -70,6 +77,7 @@ export interface ProjectItem {
   dueDate: string;
   memberIds: string[];
   ownerId: string;
+  workspaceId?: string;
   completedTasks: number;
   totalTasks: number;
   createdAt: string;
@@ -89,11 +97,14 @@ export interface ActivityItem {
 export interface DashboardData {
   kpis: {
     completedThisWeek: number;
+    completedTotal: number;
     completedDelta: string;
     inProgress: number;
+    dueToday: number;
     dueTomorrow: number;
     overdue: number;
     sprintProgress: number;
+    totalTaskCount: number;
     activeTaskCount: number;
   };
   focusTasks: TaskItem[];
@@ -109,10 +120,12 @@ export interface AnalyticsData {
     averageCycleTime: string;
     cycleDelta: string;
     tasksShipped: number;
+    completedLast7Days: number;
     memberCount: number;
   };
   peakLabel: string;
   dailyVelocity: Array<{
+    date: string;
     day: string;
     count: number;
     isWeekend: boolean;

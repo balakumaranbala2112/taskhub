@@ -3,6 +3,7 @@ import type { AuthenticatedRequest } from '../middleware/auth.ts';
 import {
   createProject,
   deleteProject,
+  getProjectById,
   listProjectsWithStats,
   updateProject,
 } from '../services/projectService.ts';
@@ -22,6 +23,11 @@ export async function list(req: AuthenticatedRequest, res: Response): Promise<vo
   res.json({ projects });
 }
 
+export async function getById(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const project = await getProjectById(req.user!.id, String(req.params.id));
+  res.json({ project });
+}
+
 export async function create(req: AuthenticatedRequest, res: Response): Promise<void> {
   const project = await createProject(
     req.user!.id,
@@ -35,12 +41,13 @@ export async function update(req: AuthenticatedRequest, res: Response): Promise<
   const project = await updateProject(
     req.user!.id,
     String(req.params.id),
-    req.body as UpdateProjectInput
+    req.body as UpdateProjectInput,
+    getActor(req)
   );
   res.json({ project });
 }
 
 export async function remove(req: AuthenticatedRequest, res: Response): Promise<void> {
-  await deleteProject(req.user!.id, String(req.params.id));
+  await deleteProject(req.user!.id, String(req.params.id), getActor(req));
   res.json({ ok: true });
 }

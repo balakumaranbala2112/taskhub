@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
-import { PriorityBadge } from '../../components/ui/StatusBadge';
+import { Button } from '../../components/ui/Button';
 import { formatFullDate, formatRelativeTime } from '../../lib/format';
 import type {
   ProjectItem,
@@ -52,6 +52,7 @@ export function TaskDetailDrawer({
   const [newSubtask, setNewSubtask] = useState('');
   const [commentText, setCommentText] = useState('');
   const [postingComment, setPostingComment] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (task) {
@@ -136,36 +137,32 @@ export function TaskDetailDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Task details">
-      {/* Dimmed Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-light-on-surface/35 dark:bg-dark-background/70 transition-opacity"
+        className="fixed inset-0 bg-light-on-surface/35 dark:bg-dark-background/75 transition-opacity"
       />
 
-      {/* Slide-Over Panel */}
-      <section className="relative z-10 w-full max-w-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-l border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col justify-between h-full overflow-y-auto">
+      <section className="relative z-10 w-full max-w-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-l border-light-outline-variant dark:border-dark-outline-variant shadow-xl flex flex-col justify-between h-full overflow-y-auto">
         <div className="flex flex-col">
-          {/* Drawer Header */}
-          <div className="px-gutter-lg py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest z-10">
-            <div className="flex items-center gap-gutter-sm min-w-0">
-              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                {project?.name ?? 'Workspace'} · {task.code}
-              </span>
-            </div>
-            <div className="flex items-center gap-gutter-sm shrink-0">
+          {/* Header */}
+          <div className="px-5 py-3.5 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2 sticky top-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest z-10">
+            <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate tabular-nums">
+              {project?.name ?? 'Workspace'} · {task.code}
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={onToggleTheme}
                 aria-label="Toggle light or dark mode"
-                className="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
               >
-                {isDark ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
+                {isDark ? <Sun className="w-4 h-4" strokeWidth={1.6} /> : <Moon className="w-4 h-4" strokeWidth={1.6} />}
               </button>
 
               <button
                 type="button"
                 onClick={handleToggleComplete}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border transition-colors whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
                   isCompleted
                     ? 'border-brand-emerald/40 bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
                     : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-success-container dark:hover:bg-dark-success-container'
@@ -179,31 +176,36 @@ export function TaskDetailDrawer({
 
               <button
                 type="button"
+                disabled={deleting}
                 onClick={async () => {
-                  await onDeleteTask(task.id);
-                  onClose();
+                  setDeleting(true);
+                  try {
+                    await onDeleteTask(task.id);
+                    onClose();
+                  } finally {
+                    setDeleting(false);
+                  }
                 }}
                 aria-label="Delete task"
                 title="Delete task"
-                className="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-danger dark:hover:text-dark-danger hover:bg-light-danger-container/50 dark:hover:bg-dark-danger-container/50 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-danger dark:hover:text-dark-danger hover:bg-light-danger-container/50 dark:hover:bg-dark-danger-container/50 transition-colors cursor-pointer disabled:opacity-50"
               >
-                <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                <Trash2 className="w-4 h-4" strokeWidth={1.6} />
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close drawer"
-                className="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer"
               >
-                <X className="w-4 h-4" strokeWidth={1.5} />
+                <X className="w-4 h-4" strokeWidth={1.6} />
               </button>
             </div>
           </div>
 
-          {/* Drawer Body */}
-          <div className="p-gutter-lg flex flex-col gap-gutter-lg">
-            {/* Editable Title */}
+          {/* Body */}
+          <div className="p-5 flex flex-col gap-5">
             <input
               type="text"
               value={title}
@@ -213,11 +215,11 @@ export function TaskDetailDrawer({
                 if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
               }}
               aria-label="Task title"
-              className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface bg-transparent border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant focus:border-brand-indigo rounded px-1 -mx-1 py-0.5 focus:outline-none"
+              className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface bg-transparent border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant focus:border-brand-indigo rounded-sm px-1.5 -mx-1.5 py-0.5 focus:outline-none"
             />
 
-            {/* Metadata Grid */}
-            <div className="grid grid-cols-2 gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            {/* Metadata Panel */}
+            <div className="grid grid-cols-2 gap-3.5 p-3.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
               <div className="flex flex-col gap-1">
                 <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Assignee
@@ -228,7 +230,7 @@ export function TaskDetailDrawer({
                     aria-label="Task assignee"
                     value={task.assigneeId}
                     onChange={(e) => void onUpdateTask(task.id, { assigneeId: e.target.value })}
-                    className="bg-transparent font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none cursor-pointer pr-1"
+                    className="bg-transparent font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none cursor-pointer pr-1 min-w-0"
                   >
                     {team.map((m) => (
                       <option
@@ -247,22 +249,19 @@ export function TaskDetailDrawer({
                 <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Priority
                 </span>
-                <div className="flex items-center gap-2">
-                  <PriorityBadge priority={task.priority} status={task.status} />
-                  <select
-                    aria-label="Task priority"
-                    value={task.priority}
-                    onChange={(e) =>
-                      void onUpdateTask(task.id, { priority: e.target.value as TaskPriority })
-                    }
-                    className="bg-transparent font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant focus:outline-none cursor-pointer"
-                  >
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                    <option value="Overdue">Overdue</option>
-                  </select>
-                </div>
+                <select
+                  aria-label="Task priority"
+                  value={task.priority}
+                  onChange={(e) =>
+                    void onUpdateTask(task.id, { priority: e.target.value as TaskPriority })
+                  }
+                  className="bg-transparent font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none cursor-pointer w-fit"
+                >
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                  <option value="Overdue">Overdue</option>
+                </select>
               </div>
 
               <div className="flex flex-col gap-1">
@@ -303,7 +302,7 @@ export function TaskDetailDrawer({
             </div>
 
             {/* Description */}
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="flex flex-col gap-1.5">
               <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                 Description
               </h2>
@@ -312,13 +311,13 @@ export function TaskDetailDrawer({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 onBlur={handleDescriptionBlur}
-                placeholder="Add implementation notes, scope, or acceptance criteria..."
-                className="w-full rounded border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant focus:border-brand-indigo bg-transparent focus:bg-light-surface-container-low dark:focus:bg-dark-surface-container-low p-2 -mx-2 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant focus:text-light-on-surface dark:focus:text-dark-on-surface focus:outline-none resize-none"
+                placeholder="Add implementation notes or acceptance criteria..."
+                className="w-full rounded-sm border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant focus:border-brand-indigo bg-transparent focus:bg-light-surface-container-low dark:focus:bg-dark-surface-container-low p-2 -mx-2 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant focus:text-light-on-surface dark:focus:text-dark-on-surface focus:outline-none resize-none"
               />
             </div>
 
             {/* Subtasks */}
-            <div className="flex flex-col gap-gutter-sm">
+            <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                   Subtasks
@@ -328,18 +327,18 @@ export function TaskDetailDrawer({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {task.subtasks.map((sub) => (
                   <div
                     key={sub.id}
-                    className="flex items-center justify-between gap-gutter-sm p-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low"
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low"
                   >
-                    <label className="flex items-center gap-gutter-sm flex-1 min-w-0 cursor-pointer">
+                    <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={sub.completed}
                         onChange={() => handleToggleSubtask(sub.id)}
-                        className="w-4 h-4 rounded border-light-outline dark:border-dark-outline accent-brand-indigo cursor-pointer shrink-0"
+                        className="w-4 h-4 rounded-sm border-light-outline dark:border-dark-outline accent-brand-indigo cursor-pointer shrink-0"
                       />
                       <span
                         className={`font-body text-body-md truncate ${
@@ -355,9 +354,9 @@ export function TaskDetailDrawer({
                       type="button"
                       onClick={() => handleRemoveSubtask(sub.id)}
                       aria-label={`Remove subtask ${sub.title}`}
-                      className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-danger dark:hover:text-dark-danger p-1 rounded cursor-pointer"
+                      className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-danger dark:hover:text-dark-danger p-1 rounded-sm cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <X className="w-3.5 h-3.5" strokeWidth={1.6} />
                     </button>
                   </div>
                 ))}
@@ -368,34 +367,31 @@ export function TaskDetailDrawer({
                     value={newSubtask}
                     onChange={(e) => setNewSubtask(e.target.value)}
                     placeholder="Add a subtask..."
-                    className="flex-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-1.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-brand-indigo focus:outline-none"
+                    className="flex-1 h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 focus:border-brand-indigo focus:outline-none"
                   />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer"
-                  >
+                  <Button type="submit" variant="secondary" size="sm">
                     <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
                     <span>Add</span>
-                  </button>
+                  </Button>
                 </form>
               </div>
             </div>
 
-            {/* Comments / Activity */}
-            <div className="flex flex-col gap-gutter-sm">
+            {/* Comments */}
+            <div className="flex flex-col gap-2">
               <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                 Activity
               </h2>
               {task.comments.length === 0 ? (
                 <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  No comments yet. Start the thread below.
+                  No comments yet.
                 </p>
               ) : (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2.5">
                   {task.comments.map((comment) => (
-                    <div key={comment.id} className="flex items-start gap-gutter-sm">
-                      <Avatar src={comment.authorAvatar} name={comment.authorName} size="sm" />
-                      <div className="flex-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant">
+                    <div key={comment.id} className="flex items-start gap-2.5">
+                      <Avatar src={comment.authorAvatar} name={comment.authorName} size="xs" />
+                      <div className="flex-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low p-2.5 border border-light-outline-variant dark:border-dark-outline-variant">
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                             {comment.authorName}
@@ -416,25 +412,26 @@ export function TaskDetailDrawer({
           </div>
         </div>
 
-        {/* Comment Composer Footer */}
+        {/* Comment Composer */}
         <form
           onSubmit={handleCommentSubmit}
-          className="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex items-center gap-gutter-sm sticky bottom-0"
+          className="p-3.5 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex items-center gap-2 sticky bottom-0"
         >
           <input
             type="text"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Write a comment..."
-            className="flex-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
+            className="flex-1 h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
           />
-          <button
+          <Button
             type="submit"
-            disabled={postingComment || !commentText.trim()}
-            className="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 disabled:opacity-50 transition-opacity cursor-pointer"
+            variant="primary"
+            loading={postingComment}
+            disabled={!commentText.trim()}
           >
-            <span className="font-label text-label-lg">Post</span>
-          </button>
+            Post
+          </Button>
         </form>
       </section>
     </div>

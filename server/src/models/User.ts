@@ -6,8 +6,8 @@ export interface IUserDocument extends Document {
   passwordHash: string;
   role: string;
   avatar: string;
-  dailyDigest: boolean;
   theme: 'light' | 'dark';
+  isDemo: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,10 +17,10 @@ const UserSchema = new Schema<IUserDocument>(
     name: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 160 },
     passwordHash: { type: String, required: true },
-    role: { type: String, default: 'Product Lead · TaskHub Workspace', maxlength: 120 },
+    role: { type: String, default: 'Workspace Owner', trim: true, maxlength: 120 },
     avatar: { type: String, default: '' },
-    dailyDigest: { type: Boolean, default: true },
     theme: { type: String, enum: ['light', 'dark'], default: 'light' },
+    isDemo: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

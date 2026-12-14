@@ -1,24 +1,42 @@
 import bcrypt from 'bcryptjs';
-import { issueAuthSession } from '../middleware/auth.ts';
+import {
+  issueAuthSession,
+  revokeAllUserSessions,
+  revokeAuthSession,
+  rotateRefreshSession,
+  type IssuedSessionTokens,
+} from '../middleware/auth.ts';
+import type { IWorkspaceMember } from '../models/Workspace.ts';
 import { AppError } from '../utils/AppError.ts';
 import { clearWorkspaceData } from './activityService.ts';
-import { invalidateUserCache, revokeSession } from './cacheService.ts';
-import { ensureDemoUser, seedWorkspaceForOwner } from './seedService.ts';
+import { invalidateUserCache } from './cacheService.ts';
+import { ensureDemoUser } from './seedService.ts';
 import {
   createUser,
   findUserByEmail,
-  getTeamMembers,
+  findUserById,
   sanitizeUser,
+  updateUserPasswordHash,
   updateUserProfile,
   type PublicUser,
 } from './userService.ts';
-import type { TeamMember } from '../config/seedData.ts';
-import type { LoginInput, ProfileUpdateInput, RegisterInput } from '../validators/authValidators.ts';
+import {
+  ensureWorkspaceForUser,
+  syncOwnerMemberProfile,
+  type WorkspaceRecord,
+} from './workspaceService.ts';
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  ProfileUpdateInput,
+  RegisterInput,
+} from '../validators/authValidators.ts';
 
 export interface AuthSessionResult {
-  token: string;
+  tokens: IssuedSessionTokens;
   user: PublicUser;
-  team: TeamMember[];
+  team: IWorkspaceMember[];
+  workspace: Pick<WorkspaceRecord, 'id' | 'name' | 'isDemo'>;
 }
 
 export async function registerUser(input: RegisterInput): Promise<AuthSessionResult> {
@@ -32,21 +50,24 @@ export async function registerUser(input: RegisterInput): Promise<AuthSessionRes
     name: input.name,
     email: input.email,
     passwordHash,
+    isDemo: false,
   });
 
-  await seedWorkspaceForOwner(user.id);
-  const token = await issueAuthSession(user);
+  // Normal registration creates an empty workspace containing only the owner
+  const workspace = await ensureWorkspaceForUser(user);
+  const tokens = await issueAuthSession(user);
 
   return {
-    token,
+    tokens,
     user: sanitizeUser(user),
-    team: getTeamMembers(),
+    team: workspace.members,
+    workspace: { id: workspace.id, name: workspace.name, isDemo: workspace.isDemo },
   };
 }
 
 export async function loginUser(input: LoginInput): Promise<AuthSessionResult> {
   const user = await findUserByEmail(input.email);
-  if (!user) {
+  if (!user || user.isDemo) {
     throw AppError.unauthorized('Invalid email or password.');
   }
 
@@ -55,40 +76,85 @@ export async function loginUser(input: LoginInput): Promise<AuthSessionResult> {
     throw AppError.unauthorized('Invalid email or password.');
   }
 
-  await seedWorkspaceForOwner(user.id);
-  const token = await issueAuthSession(user);
+  const workspace = await ensureWorkspaceForUser(user);
+  const tokens = await issueAuthSession(user);
 
   return {
-    token,
+    tokens,
     user: sanitizeUser(user),
-    team: getTeamMembers(),
+    team: workspace.members,
+    workspace: { id: workspace.id, name: workspace.name, isDemo: workspace.isDemo },
   };
 }
 
 export async function loginDemoUser(): Promise<AuthSessionResult> {
   const demoUser = await ensureDemoUser();
-  const token = await issueAuthSession(demoUser);
+  const workspace = await ensureWorkspaceForUser(demoUser);
+  const tokens = await issueAuthSession(demoUser);
 
   return {
-    token,
+    tokens,
     user: sanitizeUser(demoUser),
-    team: getTeamMembers(),
+    team: workspace.members,
+    workspace: { id: workspace.id, name: workspace.name, isDemo: workspace.isDemo },
   };
 }
 
-export async function logoutSession(jti?: string): Promise<void> {
-  if (jti) {
-    await revokeSession(jti);
+export async function refreshUserSession(rawRefreshToken?: string): Promise<AuthSessionResult> {
+  if (!rawRefreshToken) {
+    throw AppError.unauthorized('Missing refresh token', 'MISSING_REFRESH_TOKEN');
   }
+  const { user, tokens } = await rotateRefreshSession(rawRefreshToken);
+  const workspace = await ensureWorkspaceForUser(user);
+
+  return {
+    tokens,
+    user: sanitizeUser(user),
+    team: workspace.members,
+    workspace: { id: workspace.id, name: workspace.name, isDemo: workspace.isDemo },
+  };
+}
+
+export async function logoutSession(jti?: string, rawRefreshToken?: string): Promise<void> {
+  await revokeAuthSession({ jti, rawRefreshToken });
 }
 
 export async function updateProfile(
   userId: string,
   updates: ProfileUpdateInput
-): Promise<PublicUser> {
+): Promise<{ user: PublicUser; team: IWorkspaceMember[] }> {
   const updated = await updateUserProfile(userId, updates);
+  await syncOwnerMemberProfile(updated);
+  const workspace = await ensureWorkspaceForUser(updated);
   await invalidateUserCache(userId);
-  return sanitizeUser(updated);
+  return { user: sanitizeUser(updated), team: workspace.members };
+}
+
+export async function changePassword(
+  userId: string,
+  input: ChangePasswordInput
+): Promise<void> {
+  const user = await findUserById(userId);
+  if (!user) {
+    throw AppError.notFound('User not found');
+  }
+  if (user.isDemo) {
+    throw AppError.forbidden('Demo account password cannot be changed.', 'DEMO_READONLY');
+  }
+
+  const valid = await bcrypt.compare(input.currentPassword, user.passwordHash);
+  if (!valid) {
+    throw AppError.badRequest(
+      'Current password is incorrect.',
+      undefined,
+      'INVALID_PASSWORD',
+      [{ field: 'currentPassword', message: 'Current password is incorrect' }]
+    );
+  }
+
+  const nextHash = await bcrypt.hash(input.newPassword, 10);
+  await updateUserPasswordHash(userId, nextHash);
+  await revokeAllUserSessions(userId);
 }
 
 export async function clearWorkspace(userId: string): Promise<void> {

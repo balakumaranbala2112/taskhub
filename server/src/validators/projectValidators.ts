@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { calendarDateSchema } from './commonValidators.ts';
 
 export const createProjectSchema = z.object({
-  name: z.string().trim().min(2, 'Project name is required').max(120),
+  name: z.string().trim().min(2, 'Project name must be at least 2 characters').max(120),
   description: z.string().trim().max(500).optional(),
   status: z.enum(['On track', 'In review', 'At risk']).optional(),
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Due date must be YYYY-MM-DD'),
-  memberIds: z.array(z.string().trim().min(1)).max(10).optional(),
+  dueDate: calendarDateSchema,
+  memberIds: z.array(z.string().trim().min(1).max(120)).min(1).max(10).optional(),
 });
 
 export const updateProjectSchema = createProjectSchema.partial();

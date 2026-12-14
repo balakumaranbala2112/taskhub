@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { CheckSquare, Eye, EyeOff, Github, Globe, Lock, Mail, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, CheckSquare, Eye, EyeOff, Lock, Mail, Moon, Sun, User } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
+import type { TeamMember, UserProfile, WorkspaceInfo } from '../../types';
 import { authService } from './authService';
-import type { TeamMember, UserProfile } from '../../types';
 
 interface AuthPageProps {
   initialMode?: 'signin' | 'signup';
   isDark: boolean;
   onToggleTheme: () => void;
   onBackToLanding: () => void;
-  onAuthenticated: (user: UserProfile, team: TeamMember[]) => void;
+  onAuthenticated: (user: UserProfile, team: TeamMember[], workspace: WorkspaceInfo) => void;
 }
 
 export function AuthPage({
@@ -25,20 +26,46 @@ export function AuthPage({
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [infoMessage, setInfoMessage] = useState('');
 
   const isSignup = mode === 'signup';
 
+  const validateClient = (): string | null => {
+    if (isSignup && name.trim().length < 2) {
+      return 'Full name must be at least 2 characters.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return 'Please enter a valid work email address.';
+    }
+    if (isSignup) {
+      if (password.length < 8) {
+        return 'Password must be at least 8 characters.';
+      }
+      if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+        return 'Password must include at least one letter and one number.';
+      }
+    } else if (!password) {
+      return 'Password is required.';
+    }
+    return null;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+
+    const validationError = validateClient();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setError('');
-    setInfoMessage('');
     setLoading(true);
     try {
       const res = isSignup
-        ? await authService.register({ name, email, password })
-        : await authService.login({ email, password });
-      onAuthenticated(res.user, res.team);
+        ? await authService.register({ name: name.trim(), email: email.trim(), password })
+        : await authService.login({ email: email.trim(), password });
+      onAuthenticated(res.user, res.team, res.workspace);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
@@ -47,12 +74,12 @@ export function AuthPage({
   };
 
   const handleDemoWorkspace = async () => {
+    if (loading) return;
     setError('');
-    setInfoMessage('');
     setLoading(true);
     try {
       const res = await authService.loginDemo();
-      onAuthenticated(res.user, res.team);
+      onAuthenticated(res.user, res.team, res.workspace);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not open demo workspace.');
     } finally {
@@ -62,15 +89,16 @@ export function AuthPage({
 
   return (
     <div className="min-h-screen bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased flex flex-col">
-      {/* Minimal Auth Header */}
-      <header className="w-full px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between">
+      {/* Header */}
+      <header className="w-full max-w-6xl mx-auto px-4 md:px-8 h-14 flex items-center justify-between">
         <button
           type="button"
           onClick={onBackToLanding}
-          className="flex items-center gap-gutter-sm cursor-pointer"
+          className="inline-flex items-center gap-2 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
         >
-          <span className="w-8 h-8 rounded bg-gradient-to-b from-brand-indigo to-light-primary flex items-center justify-center text-light-on-primary shadow-sm">
-            <CheckSquare className="w-4 h-4" strokeWidth={1.75} />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
+          <span className="w-6 h-6 rounded-sm bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">
+            <CheckSquare className="w-3.5 h-3.5" strokeWidth={2} />
           </span>
           <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
             TaskHub
@@ -81,18 +109,18 @@ export function AuthPage({
           type="button"
           onClick={onToggleTheme}
           aria-label="Toggle light or dark mode"
-          className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change cursor-pointer"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
         >
-          {isDark ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
+          {isDark ? <Sun className="w-4 h-4" strokeWidth={1.6} /> : <Moon className="w-4 h-4" strokeWidth={1.6} />}
         </button>
       </header>
 
-      {/* Centered Auth Card */}
-      <main className="flex-1 flex items-center justify-center px-gutter-md py-gutter-xl">
-        <div className="w-full max-w-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl shadow-md flex flex-col gap-gutter-lg">
-          {/* Mode Switcher */}
+      {/* Auth Panel */}
+      <main className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-5">
+          {/* Mode Tabs */}
           <div
-            className="grid grid-cols-2 p-1 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+            className="grid grid-cols-2 p-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
             role="tablist"
           >
             <button
@@ -102,11 +130,10 @@ export function AuthPage({
               onClick={() => {
                 setMode('signin');
                 setError('');
-                setInfoMessage('');
               }}
-              className={`py-1.5 rounded font-label text-label-md transition-colors cursor-pointer ${
+              className={`py-1.5 rounded-sm font-label text-label-md transition-colors cursor-pointer ${
                 !isSignup
-                  ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm'
+                  ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-xs'
                   : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
               }`}
             >
@@ -119,11 +146,10 @@ export function AuthPage({
               onClick={() => {
                 setMode('signup');
                 setError('');
-                setInfoMessage('');
               }}
-              className={`py-1.5 rounded font-label text-label-md transition-colors cursor-pointer ${
+              className={`py-1.5 rounded-sm font-label text-label-md transition-colors cursor-pointer ${
                 isSignup
-                  ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm'
+                  ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-xs'
                   : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
               }`}
             >
@@ -131,147 +157,106 @@ export function AuthPage({
             </button>
           </div>
 
-          <div className="flex flex-col gap-gutter-xs">
+          <div className="flex flex-col gap-1">
             <h1 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-              {isSignup ? 'Create your workspace' : 'Welcome back'}
+              {isSignup ? 'Create your account' : 'Sign in to TaskHub'}
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               {isSignup
-                ? 'Start organizing tasks with your team in seconds.'
-                : 'Sign in to your TaskHub workspace to continue.'}
+                ? 'Starts with an empty personal workspace.'
+                : 'Enter your email and password to continue.'}
             </p>
           </div>
 
-          {/* Workspace Quick Access / Social Auth */}
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleDemoWorkspace}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
-            >
-              <Globe className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-label text-label-lg">Google</span>
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleDemoWorkspace}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
-            >
-              <Github className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-label text-label-lg">GitHub</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-gutter-sm">
-            <div className="flex-1 h-px bg-light-outline-variant dark:bg-dark-outline-variant" />
-            <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              or continue with email
-            </span>
-            <div className="flex-1 h-px bg-light-outline-variant dark:bg-dark-outline-variant" />
-          </div>
-
           {error && (
-            <div className="px-3 py-2 rounded bg-light-danger-container dark:bg-dark-danger-container text-light-on-danger-container dark:text-dark-on-danger-container font-label text-label-md">
+            <div
+              role="alert"
+              className="px-3 py-2 rounded-sm border border-light-danger/30 dark:border-dark-danger/30 bg-light-danger-container dark:bg-dark-danger-container text-light-on-danger-container dark:text-dark-on-danger-container font-label text-label-md"
+            >
               {error}
             </div>
           )}
 
-          {infoMessage && (
-            <div className="px-3 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
-              {infoMessage}
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
             {isSignup && (
-              <div className="flex flex-col gap-gutter-xs">
+              <div className="flex flex-col gap-1">
                 <label
-                  htmlFor="full-name"
+                  htmlFor="auth-full-name"
                   className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
                 >
                   Full name
                 </label>
-                <input
-                  id="full-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Rivera"
-                  className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
-                />
+                <div className="relative flex items-center">
+                  <User
+                    className="w-4 h-4 absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none"
+                    strokeWidth={1.5}
+                  />
+                  <input
+                    id="auth-full-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Jordan Lee"
+                    className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low pl-9 pr-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
+                  />
+                </div>
               </div>
             )}
 
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="auth-email"
+                className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >
                 Work email
-              </span>
+              </label>
               <div className="relative flex items-center">
-                <span
-                  aria-hidden="true"
-                  className="absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none flex items-center"
-                >
-                  <Mail className="w-4 h-4" strokeWidth={1.5} />
-                </span>
+                <Mail
+                  className="w-4 h-4 absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none"
+                  strokeWidth={1.5}
+                />
                 <input
+                  id="auth-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low pl-9 pr-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
+                  className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low pl-9 pr-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
                 />
               </div>
-            </label>
+            </div>
 
-            <div className="flex flex-col gap-gutter-xs">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="password-input"
-                  className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                >
-                  Password
-                </label>
-                {!isSignup && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInfoMessage(
-                        'Create a new account or click Google / GitHub above to open the live demo workspace.'
-                      )
-                    }
-                    className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
-                )}
-              </div>
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="auth-password"
+                className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Password
+              </label>
               <div className="relative flex items-center">
-                <span
-                  aria-hidden="true"
-                  className="absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none flex items-center"
-                >
-                  <Lock className="w-4 h-4" strokeWidth={1.5} />
-                </span>
+                <Lock
+                  className="w-4 h-4 absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none"
+                  strokeWidth={1.5}
+                />
                 <input
-                  id="password-input"
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={6}
+                  autoComplete={isSignup ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low pl-9 pr-10 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
+                  placeholder={isSignup ? 'Min 8 chars, letter + number' : 'Enter your password'}
+                  className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low pl-9 pr-9 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
+                  className="absolute right-2.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" strokeWidth={1.5} />
@@ -280,35 +265,43 @@ export function AuthPage({
                   )}
                 </button>
               </div>
+              {isSignup && (
+                <p className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  At least 8 characters with one letter and one number.
+                </p>
+              )}
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
-            >
-              <span className="font-label text-label-lg">
-                {loading
-                  ? 'Please wait...'
-                  : isSignup
-                    ? 'Create free account'
-                    : 'Sign in to TaskHub'}
-              </span>
-            </button>
+            <Button type="submit" variant="primary" loading={loading} className="w-full mt-1">
+              {loading
+                ? 'Please wait...'
+                : isSignup
+                  ? 'Create account'
+                  : 'Sign in'}
+            </Button>
           </form>
 
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleDemoWorkspace}
-            className="w-full text-center font-label text-label-md text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
-          >
-            Continue directly to live demo workspace →
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-light-outline-variant dark:bg-dark-outline-variant" />
+            <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              or
+            </span>
+            <div className="flex-1 h-px bg-light-outline-variant dark:bg-dark-outline-variant" />
+          </div>
 
-          <p className="text-center font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Protected by workspace SSO &amp; 256-bit encryption.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <Button
+              variant="secondary"
+              loading={loading}
+              onClick={handleDemoWorkspace}
+              className="w-full"
+            >
+              Open live demo workspace
+            </Button>
+            <p className="text-center font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Loads sample projects and tasks in an isolated sandbox.
+            </p>
+          </div>
         </div>
       </main>
     </div>

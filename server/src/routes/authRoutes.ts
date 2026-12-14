@@ -5,7 +5,12 @@ import { requireCsrf } from '../middleware/csrf.ts';
 import { redisRateLimiter } from '../middleware/rateLimit.ts';
 import { validateBody } from '../middleware/validate.ts';
 import { asyncHandler } from '../utils/asyncHandler.ts';
-import { loginSchema, profileSchema, registerSchema } from '../validators/authValidators.ts';
+import {
+  changePasswordSchema,
+  loginSchema,
+  profileSchema,
+  registerSchema,
+} from '../validators/authValidators.ts';
 
 export const authRouter = Router();
 
@@ -30,6 +35,12 @@ authRouter.post(
 );
 
 authRouter.post(
+  '/refresh',
+  redisRateLimiter('auth-refresh', 60, 60),
+  asyncHandler(authController.refresh)
+);
+
+authRouter.post(
   '/logout',
   requireAuth,
   requireCsrf,
@@ -44,6 +55,14 @@ authRouter.patch(
   requireCsrf,
   validateBody(profileSchema),
   asyncHandler(authController.patchProfile)
+);
+
+authRouter.post(
+  '/password',
+  requireAuth,
+  requireCsrf,
+  validateBody(changePasswordSchema),
+  asyncHandler(authController.postChangePassword)
 );
 
 authRouter.delete(

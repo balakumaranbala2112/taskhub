@@ -9,6 +9,7 @@ export interface IProjectDocument extends Document {
   dueDate: string;
   memberIds: string[];
   ownerId: string;
+  workspaceId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,9 +22,12 @@ const ProjectSchema = new Schema<IProjectDocument>(
     dueDate: { type: String, required: true },
     memberIds: { type: [String], default: [] },
     ownerId: { type: String, required: true, index: true },
+    workspaceId: { type: String, required: true, index: true },
   },
   { timestamps: true }
 );
+
+ProjectSchema.index({ ownerId: 1, createdAt: 1 });
 
 export const ProjectModel: Model<IProjectDocument> =
   (mongoose.models.Project as Model<IProjectDocument> | undefined) ??

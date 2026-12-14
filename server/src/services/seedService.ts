@@ -1,41 +1,63 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import {
-  AVATARS,
+  buildDemoMembers,
   buildSeedActivities,
   buildSeedProjects,
   buildSeedTasks,
 } from '../config/seedData.ts';
-import { recordActivity } from './activityService.ts';
-import { createProject, listProjects } from './projectService.ts';
-import { createTask } from './taskService.ts';
+import { ActivityModel } from '../models/Activity.ts';
+import { ProjectModel } from '../models/Project.ts';
+import { TaskModel } from '../models/Task.ts';
+import { WorkspaceModel } from '../models/Workspace.ts';
 import { createUser, findUserByEmail, type UserRecord } from './userService.ts';
+import { ensureWorkspaceForUser } from './workspaceService.ts';
 
 export const DEMO_USER_EMAIL = 'alex@taskhub.io';
 
-export async function seedWorkspaceForOwner(ownerId: string): Promise<void> {
-  const existingProjects = await listProjects(ownerId);
-  if (existingProjects.length > 0) return;
+let demoProvisionPromise: Promise<UserRecord> | null = null;
 
-  const projectIdMap = new Map<string, string>();
-  const seedProjects = buildSeedProjects();
+async function seedDemoWorkspaceIdempotently(demoUser: UserRecord): Promise<void> {
+  const workspace = await ensureWorkspaceForUser(demoUser, buildDemoMembers(demoUser.id));
+
+  // Recover partial seeding cleanly if marked seeded with 0 projects, otherwise respect existing state
+  const existingProjects = await ProjectModel.find({ ownerId: demoUser.id }).lean();
+  if (workspace.seeded && existingProjects.length > 0) {
+    return;
+  }
+
+  // Clean up any partial remnants before seeding atomically
+  if (!workspace.seeded || existingProjects.length === 0) {
+    await Promise.all([
+      TaskModel.deleteMany({ ownerId: demoUser.id }),
+      ProjectModel.deleteMany({ ownerId: demoUser.id }),
+      ActivityModel.deleteMany({ ownerId: demoUser.id }),
+    ]);
+  }
+
+  const projectKeyToId = new Map<string, string>();
+  const seedProjects = buildSeedProjects(demoUser.id);
 
   for (const sp of seedProjects) {
-    const created = await createProject(ownerId, {
+    const created = await ProjectModel.create({
       name: sp.name,
       description: sp.description,
       status: sp.status,
       dueDate: sp.dueDate,
       memberIds: sp.memberIds,
+      ownerId: demoUser.id,
+      workspaceId: workspace.id,
     });
-    projectIdMap.set(sp.id, created.id);
+    projectKeyToId.set(sp.key, String(created._id));
   }
 
-  const fallbackProjectId = Array.from(projectIdMap.values())[0];
-  const seedTasks = buildSeedTasks();
+  const fallbackProjectId = Array.from(projectKeyToId.values())[0];
+  const seedTasks = buildSeedTasks(demoUser.id);
+
   for (const st of seedTasks) {
-    const mappedProjectId = projectIdMap.get(st.projectId) ?? fallbackProjectId;
-    await createTask(ownerId, {
+    const mappedProjectId = projectKeyToId.get(st.projectKey) ?? fallbackProjectId;
+    const createdAt = new Date(Date.now() + st.createdAtOffsetHours * 60 * 60 * 1000);
+    await TaskModel.create({
       code: st.code,
       title: st.title,
       description: st.description,
@@ -44,43 +66,63 @@ export async function seedWorkspaceForOwner(ownerId: string): Promise<void> {
       priority: st.priority,
       dueDate: st.dueDate,
       assigneeId: st.assigneeId,
+      ownerId: demoUser.id,
+      workspaceId: workspace.id,
       subtasks: st.subtasks,
       comments: st.comments,
       completedAt: st.completedAt,
+      createdAt,
+      updatedAt: createdAt,
     });
   }
 
-  const seedActivities = buildSeedActivities();
+  const seedActivities = buildSeedActivities(demoUser.id);
   for (const sa of seedActivities) {
-    await recordActivity(ownerId, {
+    await ActivityModel.create({
+      ownerId: demoUser.id,
+      workspaceId: workspace.id,
       actorId: sa.actorId,
       actorName: sa.actorName,
       actorAvatar: sa.actorAvatar,
       message: sa.message,
-      createdAt: sa.createdAt,
+      createdAt: new Date(sa.createdAt),
     });
   }
+
+  await WorkspaceModel.updateOne(
+    { _id: workspace.id },
+    { $set: { seeded: true, isDemo: true, members: buildDemoMembers(demoUser.id) } }
+  );
 }
 
 export async function ensureDemoUser(): Promise<UserRecord> {
-  const existing = await findUserByEmail(DEMO_USER_EMAIL);
-  if (existing) {
-    await seedWorkspaceForOwner(existing.id);
-    return existing;
+  if (demoProvisionPromise) {
+    return demoProvisionPromise;
   }
 
-  // Non-guessable password hash ensures demo user is only entered via /api/auth/demo
-  const unloginableHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
-  const demoUser = await createUser({
-    name: 'Alex Rivera',
-    email: DEMO_USER_EMAIL,
-    passwordHash: unloginableHash,
-    role: 'Product Lead · TaskHub Workspace',
-    avatar: AVATARS.alex,
-    dailyDigest: true,
-    theme: 'light',
-  });
+  demoProvisionPromise = (async () => {
+    try {
+      let demoUser = await findUserByEmail(DEMO_USER_EMAIL);
+      if (!demoUser) {
+        // Non-guessable hash prevents password login for the demo account
+        const unloginableHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+        demoUser = await createUser({
+          name: 'Alex Rivera',
+          email: DEMO_USER_EMAIL,
+          passwordHash: unloginableHash,
+          role: 'Product Lead',
+          avatar: '',
+          theme: 'light',
+          isDemo: true,
+        });
+      }
 
-  await seedWorkspaceForOwner(demoUser.id);
-  return demoUser;
+      await seedDemoWorkspaceIdempotently(demoUser);
+      return demoUser;
+    } finally {
+      demoProvisionPromise = null;
+    }
+  })();
+
+  return demoProvisionPromise;
 }

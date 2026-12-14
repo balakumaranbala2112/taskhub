@@ -2,26 +2,15 @@ import {
   ArrowRight,
   BarChart3,
   CheckSquare,
+  Command,
   Kanban,
-  LayoutDashboard,
   Moon,
-  Sparkles,
+  ShieldCheck,
   Sun,
-  Zap,
 } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
+import { Button } from '../../components/ui/Button';
 import { PriorityBadge } from '../../components/ui/StatusBadge';
-
-const LANDING_AVATARS = {
-  sofia:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCtBbTtpNSwxMNkF14Lm_zqVKLihvJmU1txXv0jgUYBVOS7S82F6dwLLkbSigxBrVjauD-dAJ-hpJkyMsK7nOyLqIsWB_tMFy-DRXs5r8VdmblRzhKZgaV2te9-XA7MekrsoyzTnB1054g4M3ONXVX9YBGPmFecwVP81PhUpjbt8Ug6C54sRDEiVhK5RRD-wkPrD2OOjXW6zlSQqGypQ5eNRFk5q34Y3b8qc9AvXT_ZDtn_kDKg',
-  alex:
-    'https://lh3.googleusercontent.com/aida/ALJJyrC7TNVq8X6QKK0-IkXRpGou7OSG_MonZAQzOkA0-3p6e5t1DZZpkCOWOmoVkg5vfUVH-HgqRoN1SH_LPGmBbYgp4Ont63_fpEcdFvy4TOhhySYaRJBl6NI2Z5mXoEW6I5CjkoKZfdkoPH1D29kxZyEv7qlLF5j6OVYGNl88rzZrtNWkoEOJMY_3MgDm299bH-w460FXbwsj0YzwObvBzKSEXW1_QM53SL5faiYkGEP0VxtzKg',
-  maya:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAjLP4tYLeZpII0IVysuDM8uE0GLoiKJqrxVHmOrSahHspCGbo_gRDkGGk7Q_WPMNFRbyYchzz-ucQ8QfvH46fmkFOrLc7FDRRCbtOVMOksW5TvUBj9U3B0eI_cCsMVvezthJQS6N83P4Ftmuux0Nz5qG5Qpz8XMjXc-J8rIVizzDD5Z7Tbgce4gsE0irn6xXdwfJMPJ96KTn07ATjbcMUYTOS_gS7xxuptvCji5NM2KF9qShw',
-  liam:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCt5FRBiI1S0BrsL3nH7Sm-4qrePGD3Tf1z3pVgxd-sqElgHFOpAPBoTVUZPdKyTDBjAMXAqD75mp4LbPWbEgpLuzeNNqLggY7A4ZWaVWAm9lqUSaBV1sgahkZHeuhIEE5gC9YJSfbbXxMhnXxvQ6X4SZGql-comg1phhK6zBZxVv66Op5Zr0a4J3tBhYRtdWj9E89iKlnad4_F0MmXO9ajtAWPwMnex2V5WQ206lr64Zcl8g',
-};
 
 interface LandingPageProps {
   isDark: boolean;
@@ -29,6 +18,7 @@ interface LandingPageProps {
   onOpenAuth: (mode?: 'signin' | 'signup') => void;
   onEnterWorkspace: () => void;
   launchingDemo: boolean;
+  isSignedIn: boolean;
 }
 
 export function LandingPage({
@@ -37,330 +27,289 @@ export function LandingPage({
   onOpenAuth,
   onEnterWorkspace,
   launchingDemo,
+  isSignedIn,
 }: LandingPageProps) {
   return (
     <div className="min-h-screen bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-          <a href="#top" className="flex items-center gap-gutter-sm shrink-0">
-            <span className="w-8 h-8 rounded bg-gradient-to-b from-brand-indigo to-light-primary flex items-center justify-center text-light-on-primary shadow-sm">
-              <CheckSquare className="w-4 h-4" strokeWidth={1.75} />
+      {/* Header */}
+      <header className="sticky top-0 z-30 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 h-14 flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-2 shrink-0">
+            <span className="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">
+              <CheckSquare className="w-3.5 h-3.5" strokeWidth={2} />
             </span>
-            <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
+            <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
               TaskHub
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-gutter-xl" aria-label="Primary">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Primary">
             <a
-              href="#features"
-              className="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors whitespace-nowrap"
+              href="#capabilities"
+              className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"
             >
-              Features
+              Capabilities
             </a>
             <a
               href="#workflow"
-              className="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors whitespace-nowrap"
+              className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"
             >
               Workflow
             </a>
             <a
-              href="#pricing"
-              className="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors whitespace-nowrap"
+              href="#architecture"
+              className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"
             >
-              Pricing
+              Security
             </a>
           </nav>
 
-          <div className="flex items-center gap-gutter-sm shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle light or dark mode"
-              className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change cursor-pointer"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
             >
-              {isDark ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
+              {isDark ? <Sun className="w-4 h-4" strokeWidth={1.6} /> : <Moon className="w-4 h-4" strokeWidth={1.6} />}
             </button>
-            <button
-              type="button"
-              onClick={() => onOpenAuth('signin')}
-              className="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <span className="font-label text-label-lg">Sign in</span>
-            </button>
-            <button
-              type="button"
-              disabled={launchingDemo}
-              onClick={onEnterWorkspace}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap cursor-pointer"
-            >
-              <span className="font-label text-label-lg">
-                {launchingDemo ? 'Opening...' : 'Start free'}
-              </span>
-            </button>
+            {!isSignedIn && (
+              <Button variant="secondary" size="sm" onClick={() => onOpenAuth('signin')} className="hidden sm:inline-flex">
+                Sign in
+              </Button>
+            )}
+            <Button variant="primary" size="sm" loading={launchingDemo} onClick={onEnterWorkspace}>
+              {isSignedIn ? 'Open workspace' : launchingDemo ? 'Opening demo...' : 'Live demo'}
+            </Button>
           </div>
         </div>
       </header>
 
       <main id="top">
-        {/* Hero Section */}
-        <section className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-section pb-section">
-          <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-gutter-lg">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
-              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-label text-label-md">Built for calm, focused teams</span>
-            </span>
-
-            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
-              Ship work with clarity, not workspace clutter.
-            </h1>
-
-            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
-              TaskHub brings keyboard-first speed, clean project boards, and calm daily planning into
-              one fast workspace for individuals and small teams.
+        {/* Hero */}
+        <section className="max-w-6xl mx-auto px-4 md:px-8 pt-14 pb-12">
+          <div className="max-w-2xl flex flex-col gap-5">
+            <p className="font-label text-label-md text-light-primary dark:text-dark-primary tracking-wide uppercase">
+              Task &amp; Project Workspace
             </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
-              <button
-                type="button"
-                onClick={() => onOpenAuth('signup')}
-                className="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap cursor-pointer"
-              >
-                <span className="font-label text-label-lg">Create free workspace</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                disabled={launchingDemo}
-                onClick={onEnterWorkspace}
-                className="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                <span className="font-label text-label-lg">
-                  {launchingDemo ? 'Loading workspace...' : 'View live workspace'}
-                </span>
-              </button>
+            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+              Focused execution for teams shipping real work.
+            </h1>
+            <p className="font-body text-[15px] leading-6 text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xl">
+              Organize projects, manage tasks across list, Kanban, and calendar views, and inspect
+              real sprint throughput backed by MongoDB persistence and Redis session security.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button variant="primary" onClick={() => onOpenAuth('signup')}>
+                <span>Create account</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+              </Button>
+              <Button variant="secondary" loading={launchingDemo} onClick={onEnterWorkspace}>
+                <span>{isSignedIn ? 'Return to dashboard' : launchingDemo ? 'Loading demo...' : 'Explore demo workspace'}</span>
+              </Button>
             </div>
           </div>
 
-          {/* Product Preview Card */}
-          <div className="mt-section rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-lg overflow-hidden">
-            <div className="px-gutter-lg py-3 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between">
+          {/* Product Surface Preview */}
+          <div className="mt-10 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-rose/70" />
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-amber/70" />
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-emerald/70" />
-                <span className="ml-2 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  TaskHub · Q4 Product Launch
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  Workspace Preview
+                </span>
+                <span className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Board &amp; List Sync
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onEnterWorkspace}
-                className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary tabular-nums cursor-pointer"
+                className="font-caption text-caption text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
               >
-                Press ⌘K to jump
+                Open interactive workspace →
               </button>
             </div>
 
-            <div className="p-gutter-lg grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant dark:divide-dark-outline-variant">
               {/* Column 1 */}
-              <div className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+              <div className="p-4 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     To Do
                   </span>
                   <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    2
+                    TH-141
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={onEnterWorkspace}
-                  className="text-left rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-card-lift flex flex-col gap-gutter-sm cursor-pointer"
-                >
+                <div className="rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <PriorityBadge priority="High" />
-                    <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                      Dec 14
+                    <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Q4 Launch
                     </span>
                   </div>
-                  <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  <p className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
                     Finalize onboarding checklist copy
                   </p>
                   <div className="flex items-center justify-between pt-1">
                     <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      Growth
+                      1 of 2 subtasks
                     </span>
-                    <Avatar src={LANDING_AVATARS.sofia} name="Sofia Chen" size="xs" ring />
+                    <Avatar name="Sofia Chen" size="xs" />
                   </div>
-                </button>
+                </div>
               </div>
 
               {/* Column 2 */}
-              <div className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+              <div className="p-4 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     In Progress
                   </span>
                   <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    3
+                    TH-142
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={onEnterWorkspace}
-                  className="text-left rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-card-lift flex flex-col gap-gutter-sm cursor-pointer"
-                >
+                <div className="rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <PriorityBadge priority="Medium" />
-                    <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                      Dec 15
+                    <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Core App
                     </span>
                   </div>
-                  <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  <p className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
                     Keyboard shortcut palette (⌘K)
                   </p>
                   <div className="flex items-center justify-between pt-1">
                     <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      Core App
+                      2 of 3 subtasks
                     </span>
-                    <div className="flex -space-x-2">
-                      <Avatar src={LANDING_AVATARS.alex} name="Alex Rivera" size="xs" ring />
-                      <Avatar src={LANDING_AVATARS.maya} name="Maya Lin" size="xs" ring />
-                    </div>
+                    <Avatar name="Maya Lin" size="xs" />
                   </div>
-                </button>
+                </div>
               </div>
 
               {/* Column 3 */}
-              <div className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+              <div className="p-4 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     Completed
                   </span>
                   <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    5
+                    TH-144
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={onEnterWorkspace}
-                  className="text-left rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-card-lift flex flex-col gap-gutter-sm cursor-pointer"
-                >
+                <div className="rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <PriorityBadge priority="Low" status="Completed" doneLabel="Done" />
-                    <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                      Dec 12
-                    </span>
-                  </div>
-                  <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                    Release dark mode token contrast audit
-                  </p>
-                  <div className="flex items-center justify-between pt-1">
                     <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       Design System
                     </span>
-                    <Avatar src={LANDING_AVATARS.liam} name="Liam Vance" size="xs" ring />
                   </div>
-                </button>
+                  <p className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                    Dark mode token contrast audit
+                  </p>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      2 of 2 subtasks
+                    </span>
+                    <Avatar name="Alex Rivera" size="xs" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Features Section */}
-        <section id="features" className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pb-section">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-            <article className="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-              <div className="w-9 h-9 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
-                <Zap className="w-4 h-4" strokeWidth={1.5} />
+        {/* Capabilities Grid */}
+        <section id="capabilities" className="border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div className="max-w-6xl mx-auto px-4 md:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface">
+                <Command className="w-4 h-4 text-light-primary dark:text-dark-primary" strokeWidth={1.75} />
+                <h2 className="font-title text-title-md">Command-first navigation</h2>
               </div>
-              <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                Instant command palette
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Create tasks, switch projects, or filter by priority in milliseconds with ⌘K.
-              </p>
-            </article>
-
-            <article className="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-              <div className="w-9 h-9 rounded bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container flex items-center justify-center">
-                <Kanban className="w-4 h-4" strokeWidth={1.5} />
-              </div>
-              <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                List, board &amp; calendar
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Toggle between structured lists, Kanban columns, and weekly schedules without losing
-                context.
-              </p>
-            </article>
-
-            <article className="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-              <div className="w-9 h-9 rounded bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container flex items-center justify-center">
-                <BarChart3 className="w-4 h-4" strokeWidth={1.5} />
-              </div>
-              <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                Calm team analytics
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Track weekly velocity, spot overdue bottlenecks early, and keep sprints predictable.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        {/* Pricing / CTA Strip */}
-        <section id="pricing" className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pb-section">
-          <div
-            id="workflow"
-            className="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg"
-          >
-            <div className="flex flex-col gap-gutter-xs">
-              <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-                Free for individuals. $8/user for small teams.
-              </h2>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Start in seconds with unlimited tasks, light &amp; dark themes, and full team
-                collaboration.
+                Search tasks, switch projects, toggle themes, and launch task creation from anywhere
+                using <kbd className="font-caption px-1 py-0.5 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">⌘K</kbd>.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenAuth('signup')}
-              className="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity shrink-0 whitespace-nowrap cursor-pointer"
-            >
-              <span className="font-label text-label-lg">Get started free</span>
-            </button>
+
+            <div className="flex flex-col gap-2" id="workflow">
+              <div className="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface">
+                <Kanban className="w-4 h-4 text-light-primary dark:text-dark-primary" strokeWidth={1.75} />
+                <h2 className="font-title text-title-md">List, board &amp; calendar</h2>
+              </div>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Filter and sort structured task tables, drag items across Kanban status columns, and
+                inspect deadlines across a real-time monthly calendar.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2" id="architecture">
+              <div className="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface">
+                <BarChart3 className="w-4 h-4 text-light-primary dark:text-dark-primary" strokeWidth={1.75} />
+                <h2 className="font-title text-title-md">Accurate workspace telemetry</h2>
+              </div>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Every completion metric, cycle time average, and 7-day velocity bar reflects real
+                database records isolated strictly per workspace.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom Workspace Strip */}
+        <section className="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+          <div className="max-w-6xl mx-auto px-4 md:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface">
+                <ShieldCheck className="w-4 h-4 text-brand-emerald" strokeWidth={1.75} />
+                <h2 className="font-headline text-headline-md">
+                  Start with an empty workspace or inspect the live demo.
+                </h2>
+              </div>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                New accounts start completely clean. HttpOnly cookie sessions, refresh token rotation,
+                and CSRF checks protect every mutation.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <Button variant="secondary" onClick={() => onOpenAuth('signin')}>
+                Sign in
+              </Button>
+              <Button variant="primary" onClick={() => onOpenAuth('signup')}>
+                Create account
+              </Button>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-light-outline-variant dark:border-dark-outline-variant py-gutter-lg">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <footer className="border-t border-light-outline-variant dark:border-dark-outline-variant py-6">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            © 2026 TaskHub Inc. Calm productivity for modern teams.
+            TaskHub · Full-stack TypeScript MERN + Redis workspace
           </p>
-          <div className="flex items-center gap-gutter-lg">
+          <div className="flex items-center gap-6">
             <a
-              href="#features"
+              href="#capabilities"
               className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
             >
-              Privacy
+              Capabilities
             </a>
             <a
               href="#workflow"
               className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
             >
-              Terms
+              Workflow
             </a>
             <a
-              href="#pricing"
+              href="#architecture"
               className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
             >
-              Changelog
+              Security
             </a>
           </div>
         </div>

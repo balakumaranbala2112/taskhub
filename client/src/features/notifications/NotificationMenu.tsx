@@ -44,27 +44,28 @@ export function NotificationMenu({
         type="button"
         onClick={handleToggle}
         aria-label="Notifications"
-        className="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
+        aria-expanded={open}
+        className="relative inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
       >
         <Bell className="w-4 h-4" strokeWidth={1.5} />
         {unreadCount > 0 && (
-          <span className="w-2 h-2 rounded-full bg-brand-rose absolute top-2 right-2" />
+          <span className="w-2 h-2 rounded-full bg-brand-rose absolute top-1.5 right-1.5" />
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-gutter-md z-50">
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="absolute right-0 mt-2 w-80 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-4 z-50">
+          <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-light-outline-variant dark:border-dark-outline-variant">
             <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
               Notifications
             </span>
             <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {notifications.length} recent
+              {notifications.length === 0 ? 'Empty' : `${notifications.length} recent`}
             </span>
           </div>
           {notifications.length === 0 ? (
-            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-3">
-              You are all caught up.
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-3 text-center">
+              No activity notifications yet.
             </p>
           ) : (
             <div className="flex flex-col gap-3 max-h-72 overflow-y-auto">

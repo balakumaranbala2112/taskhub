@@ -12,14 +12,30 @@ const SIZE_CLASSES: Record<NonNullable<AvatarProps['size']>, string> = {
   xs: 'w-6 h-6 text-[10px]',
   sm: 'w-7 h-7 text-[11px]',
   md: 'w-8 h-8 text-xs',
-  lg: 'w-16 h-16 text-lg',
+  lg: 'w-14 h-14 text-base',
 };
 
+const TONE_CLASSES = [
+  'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+  'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+  'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+  'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
+  'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
+];
+
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
+  const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'U';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function getToneClass(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return TONE_CLASSES[hash % TONE_CLASSES.length];
 }
 
 export function Avatar({ src, name, size = 'xs', ring = false, className = '' }: AvatarProps) {
@@ -34,7 +50,7 @@ export function Avatar({ src, name, size = 'xs', ring = false, className = '' }:
       <span
         aria-label={name}
         title={name}
-        className={`${sizeClass} ${ringClass} ${className} inline-flex items-center justify-center rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-semibold shrink-0 select-none`}
+        className={`${sizeClass} ${ringClass} ${getToneClass(name)} ${className} inline-flex items-center justify-center rounded-full font-semibold shrink-0 select-none`}
       >
         {getInitials(name)}
       </span>

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
+import { getTodayIso } from '../../lib/format';
 import type { ProjectItem, TaskItem } from '../../types';
 
 interface CalendarPageProps {
@@ -25,8 +27,6 @@ const MONTH_NAMES = [
   'November',
   'December',
 ];
-
-const TODAY_ISO = '2026-12-13';
 
 function toIsoDate(year: number, monthIndex: number, day: number): string {
   const m = String(monthIndex + 1).padStart(2, '0');
@@ -54,8 +54,10 @@ export function CalendarPage({
   onSelectProject,
   onCreateTaskOnDate,
 }: CalendarPageProps) {
-  const [year, setYear] = useState(2026);
-  const [month, setMonth] = useState(11);
+  const todayIso = getTodayIso();
+  const initialDate = useMemo(() => new Date(), []);
+  const [year, setYear] = useState(initialDate.getFullYear());
+  const [month, setMonth] = useState(initialDate.getMonth());
 
   const cells = useMemo(() => {
     const firstOfMonth = new Date(Date.UTC(year, month, 1));
@@ -91,6 +93,14 @@ export function CalendarPage({
     return list;
   }, [year, month]);
 
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+  const monthItemCount = useMemo(
+    () =>
+      tasks.filter((t) => t.dueDate.startsWith(monthPrefix)).length +
+      projects.filter((p) => p.dueDate.startsWith(monthPrefix)).length,
+    [tasks, projects, monthPrefix]
+  );
+
   const handlePrevMonth = () => {
     if (month === 0) {
       setMonth(11);
@@ -110,52 +120,50 @@ export function CalendarPage({
   };
 
   const handleToday = () => {
-    setYear(2026);
-    setMonth(11);
+    const now = new Date();
+    setYear(now.getFullYear());
+    setMonth(now.getMonth());
   };
 
   return (
-    <main className="flex-1 max-w-7xl w-full mx-auto p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-lg">
-      {/* Calendar Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+    <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
             {MONTH_NAMES[month]} {year}
           </h1>
-          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Upcoming deadlines and sprint milestones
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+            {monthItemCount === 0
+              ? 'No deadlines scheduled this month. Hover any date to add a task.'
+              : `${monthItemCount} scheduled ${monthItemCount === 1 ? 'deadline' : 'deadlines'} this month`}
           </p>
         </div>
 
-        <div className="flex items-center gap-gutter-sm">
-          <button
-            type="button"
-            onClick={handleToday}
-            className="px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
-          >
-            Today
-          </button>
-          <button
-            type="button"
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Button variant="secondary" size="sm" onClick={handleToday}>
+            <CalendarDays className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>Today</span>
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handlePrevMonth}
             aria-label="Previous month"
-            className="p-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleNextMonth}
             aria-label="Next month"
-            className="p-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* Calendar Grid */}
-      <section className="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant shadow-sm overflow-x-auto">
+      <section className="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto">
         <div className="min-w-[720px]">
           <div className="grid grid-cols-7 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
             {WEEKDAYS.map((day) => (
@@ -170,7 +178,7 @@ export function CalendarPage({
 
           <div className="grid grid-cols-7 divide-x divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
             {cells.map((cell) => {
-              const isToday = cell.iso === TODAY_ISO;
+              const isToday = cell.iso === todayIso;
               const dayTasks = tasks.filter((t) => t.dueDate === cell.iso);
               const dayProjects = projects.filter((p) => p.dueDate === cell.iso);
 
@@ -211,7 +219,7 @@ export function CalendarPage({
                       key={task.id}
                       type="button"
                       onClick={() => onOpenTask(task)}
-                      className={`w-full text-left px-2 py-1 rounded font-caption text-caption truncate hover:opacity-90 transition-opacity cursor-pointer ${getTaskChipClass(task)}`}
+                      className={`w-full text-left px-2 py-1 rounded-sm font-caption text-caption truncate hover:opacity-90 transition-opacity cursor-pointer ${getTaskChipClass(task)}`}
                     >
                       {task.title}
                     </button>
@@ -222,7 +230,7 @@ export function CalendarPage({
                       key={project.id}
                       type="button"
                       onClick={() => onSelectProject(project)}
-                      className="w-full text-left px-2 py-1 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-caption text-caption truncate hover:opacity-90 transition-opacity cursor-pointer"
+                      className="w-full text-left px-2 py-1 rounded-sm border border-brand-indigo/30 bg-light-primary-container/60 dark:bg-dark-primary-container/60 text-light-on-primary-container dark:text-dark-on-primary-container font-caption text-caption truncate hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       {project.name}
                     </button>

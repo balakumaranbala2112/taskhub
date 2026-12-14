@@ -11,6 +11,7 @@ import {
 import type {
   AddCommentInput,
   CreateTaskInput,
+  TaskQueryInput,
   UpdateTaskInput,
 } from '../validators/taskValidators.ts';
 
@@ -23,20 +24,18 @@ function getActor(req: AuthenticatedRequest) {
 }
 
 export async function list(req: AuthenticatedRequest, res: Response): Promise<void> {
-  const status = typeof req.query.status === 'string' ? req.query.status : undefined;
-  const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
-  const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+  const query = req.query as unknown as TaskQueryInput;
+  const result = await queryTasks(req.user!.id, query);
 
-  const { tasks, cacheHit, cacheable } = await queryTasks(req.user!.id, {
-    status,
-    projectId,
-    search,
-  });
-
-  if (cacheable) {
-    res.setHeader('X-Cache', cacheHit ? 'HIT' : 'MISS');
+  if (result.cacheable) {
+    res.setHeader('X-Cache', result.cacheHit ? 'HIT' : 'MISS');
   }
-  res.json({ tasks });
+  res.json({
+    tasks: result.tasks,
+    total: result.total,
+    page: result.page,
+    limit: result.limit,
+  });
 }
 
 export async function getById(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -60,7 +59,7 @@ export async function update(req: AuthenticatedRequest, res: Response): Promise<
 }
 
 export async function remove(req: AuthenticatedRequest, res: Response): Promise<void> {
-  await deleteTask(req.user!.id, String(req.params.id));
+  await deleteTask(req.user!.id, String(req.params.id), getActor(req));
   res.json({ ok: true });
 }
 

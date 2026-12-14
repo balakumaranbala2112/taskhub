@@ -3,17 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express from 'express';
+import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { closeDatabase, initDatabase } from './config/db.ts';
-import { loadEnv } from './config/env.ts';
+import { loadEnv, type AppConfig } from './config/env.ts';
 import { closeRedis, initRedis } from './config/redis.ts';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { apiRouter } from './routes/index.ts';
-import { ensureDemoUser } from './services/seedService.ts';
 
-async function startServer() {
-  const config = loadEnv();
+export function createApp(config: AppConfig): Express {
   const app = express();
 
   app.set('trust proxy', 1);
@@ -49,15 +47,8 @@ async function startServer() {
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
 
-  // Initialize MongoDB (Mongoose) and Redis (ioredis)
-  await initDatabase(config.mongodbUri);
-  await initRedis(config.redisUrl);
-  await ensureDemoUser();
-
-  // REST API routes
   app.use('/api', apiRouter);
 
-  // Combined production hosting: serve client/dist if built alongside server/
   const clientDistPath = path.resolve(import.meta.dirname, '..', '..', 'client', 'dist');
   const clientIndexHtml = path.join(clientDistPath, 'index.html');
 
@@ -79,8 +70,16 @@ async function startServer() {
     app.use(notFoundHandler);
   }
 
-  // Centralized error handling middleware (must be registered last)
   app.use(errorHandler);
+  return app;
+}
+
+async function startServer() {
+  const config = loadEnv();
+  await initDatabase(config.mongodbUri);
+  await initRedis(config.redisUrl);
+
+  const app = createApp(config);
 
   const server = app.listen(config.port, '0.0.0.0', () => {
     console.log(`[TaskHub API] Server running on http://localhost:${config.port} (${config.nodeEnv})`);
@@ -98,7 +97,12 @@ async function startServer() {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-startServer().catch((err) => {
-  console.error('[TaskHub API] Failed to start server:', err instanceof Error ? err.message : err);
-  process.exit(1);
-});
+const isEntrypoint =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename);
+
+if (isEntrypoint) {
+  startServer().catch((err) => {
+    console.error('[TaskHub API] Failed to start server:', err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
+}

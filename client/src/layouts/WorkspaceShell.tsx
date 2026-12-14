@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   BarChart3,
   Calendar,
@@ -6,6 +6,7 @@ import {
   CheckSquare,
   FolderKanban,
   LayoutDashboard,
+  LogOut,
   Menu,
   Moon,
   Plus,
@@ -15,18 +16,21 @@ import {
   X,
 } from 'lucide-react';
 import { Avatar } from '../components/ui/Avatar';
+import { Button } from '../components/ui/Button';
 import { NotificationMenu } from '../features/notifications/NotificationMenu';
-import type { NotificationItem, RouteView, UserProfile } from '../types';
+import type { NotificationItem, RouteView, UserProfile, WorkspaceInfo } from '../types';
 
 interface WorkspaceShellProps {
   activeRoute: RouteView;
   onNavigate: (route: RouteView) => void;
   user: UserProfile;
+  workspace: WorkspaceInfo | null;
   activeTaskCount: number;
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenCommandPalette: () => void;
   onOpenNewTask: () => void;
+  onSignOut: () => void;
   notifications: NotificationItem[];
   unreadCount: number;
   onMarkNotificationsRead: () => void;
@@ -46,11 +50,13 @@ export function WorkspaceShell({
   activeRoute,
   onNavigate,
   user,
+  workspace,
   activeTaskCount,
   isDark,
   onToggleTheme,
   onOpenCommandPalette,
   onOpenNewTask,
+  onSignOut,
   notifications,
   unreadCount,
   onMarkNotificationsRead,
@@ -58,27 +64,53 @@ export function WorkspaceShell({
 }: WorkspaceShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   return (
     <div className="min-h-screen flex bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change">
-      {/* Fixed Left Sidebar */}
-      <aside className="w-60 shrink-0 hidden md:flex flex-col justify-between min-h-screen sticky top-0 h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
-        <div className="flex flex-col gap-gutter-lg">
-          {/* Brand */}
-          <button
-            type="button"
-            onClick={() => onNavigate('landing')}
-            className="flex items-center gap-gutter-sm px-2 py-1 text-left rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors cursor-pointer"
-          >
-            <span className="w-8 h-8 rounded bg-gradient-to-b from-brand-indigo to-light-primary flex items-center justify-center text-light-on-primary shadow-sm shrink-0">
-              <CheckSquare className="w-4 h-4" strokeWidth={1.75} />
-            </span>
-            <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
-              TaskHub
-            </span>
-          </button>
+      {/* Desktop Sidebar */}
+      <aside className="w-56 shrink-0 hidden md:flex flex-col justify-between min-h-screen sticky top-0 h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant px-3 py-3.5">
+        <div className="flex flex-col gap-5">
+          {/* Workspace Brand Header */}
+          <div className="flex items-center justify-between gap-2 px-1.5">
+            <button
+              type="button"
+              onClick={() => onNavigate('landing')}
+              className="flex items-center gap-2 py-1 text-left rounded-sm hover:opacity-85 transition-opacity cursor-pointer min-w-0"
+            >
+              <span className="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary shrink-0">
+                <CheckSquare className="w-3.5 h-3.5" strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <span className="block font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">
+                  TaskHub
+                </span>
+              </div>
+            </button>
+            {user.isDemo && (
+              <span className="px-1.5 py-0.5 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-caption text-[10px] uppercase tracking-wider shrink-0">
+                Demo
+              </span>
+            )}
+          </div>
+
+          {workspace && (
+            <div className="px-2">
+              <p className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                {workspace.name}
+              </p>
+            </div>
+          )}
 
           {/* Navigation */}
-          <nav className="flex flex-col gap-1" aria-label="Workspace navigation">
+          <nav className="flex flex-col gap-0.5" aria-label="Workspace navigation">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeRoute === item.id;
@@ -87,24 +119,19 @@ export function WorkspaceShell({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`flex items-center justify-between gap-gutter-sm px-3 py-2 rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface'
                   }`}
                 >
-                  <span className="flex items-center gap-gutter-sm">
-                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                  <span className="flex items-center gap-2">
+                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                     <span className="font-label text-label-lg">{item.label}</span>
                   </span>
-                  {item.id === 'tasks' && (
-                    <span
-                      className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full font-label text-label-md tabular-nums ${
-                        isActive
-                          ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-primary-container dark:text-dark-on-primary-container'
-                          : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'
-                      }`}
-                    >
+                  {item.id === 'tasks' && activeTaskCount > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-5 h-4 px-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-caption text-caption tabular-nums">
                       {activeTaskCount}
                     </span>
                   )}
@@ -115,70 +142,76 @@ export function WorkspaceShell({
         </div>
 
         {/* User Profile Footer */}
-        <button
-          type="button"
-          onClick={() => onNavigate('settings')}
-          className="flex items-center gap-gutter-sm p-2 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors text-left cursor-pointer"
-        >
-          <Avatar
-            src={user.avatar}
-            name={user.name}
-            size="md"
-            className="ring-2 ring-light-outline-variant dark:ring-dark-outline-variant"
-          />
-          <div className="min-w-0 flex flex-col">
-            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
-              {user.name}
-            </span>
-            <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-              {user.email}
-            </span>
-          </div>
-        </button>
+        <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-1.5">
+          <button
+            type="button"
+            onClick={() => onNavigate('settings')}
+            className="flex items-center gap-2 p-1.5 rounded-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors text-left cursor-pointer min-w-0 flex-1"
+          >
+            <Avatar src={user.avatar} name={user.name} size="sm" />
+            <div className="min-w-0 flex flex-col">
+              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                {user.name}
+              </span>
+              <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                {user.email}
+              </span>
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={onSignOut}
+            aria-label="Sign out"
+            title="Sign out"
+            className="p-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer shrink-0"
+          >
+            <LogOut className="w-3.5 h-3.5" strokeWidth={1.6} />
+          </button>
+        </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="h-16 sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md md:px-gutter-lg flex items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-sm flex-1 max-w-md">
+        <header className="h-14 sticky top-0 z-30 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant px-4 md:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-1 max-w-md">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+              className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
             >
-              <Menu className="w-4 h-4" strokeWidth={1.5} />
+              <Menu className="w-4 h-4" strokeWidth={1.6} />
             </button>
             <button
               type="button"
               onClick={onOpenCommandPalette}
-              className="relative flex-1 flex items-center text-left rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low pl-9 pr-14 py-1.5 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-brand-indigo/60 focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none transition-colors cursor-pointer"
+              className="relative flex-1 flex items-center text-left h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low pl-8 pr-12 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo/30 transition-colors cursor-pointer"
             >
               <span
                 aria-hidden="true"
-                className="absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none flex items-center"
+                className="absolute left-2.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none flex items-center"
               >
-                <Search className="w-4 h-4" strokeWidth={1.5} />
+                <Search className="w-3.5 h-3.5" strokeWidth={1.6} />
               </span>
               <span className="truncate">Search tasks, projects...</span>
-              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-2">
+              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-caption text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-1.5">
                 ⌘K
               </kbd>
             </button>
           </div>
 
-          <div className="flex items-center gap-gutter-sm shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle light or dark mode"
-              className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
             >
               {isDark ? (
-                <Sun className="w-4 h-4" strokeWidth={1.5} />
+                <Sun className="w-4 h-4" strokeWidth={1.6} />
               ) : (
-                <Moon className="w-4 h-4" strokeWidth={1.5} />
+                <Moon className="w-4 h-4" strokeWidth={1.6} />
               )}
             </button>
 
@@ -188,14 +221,10 @@ export function WorkspaceShell({
               onMarkNotificationsRead={onMarkNotificationsRead}
             />
 
-            <button
-              type="button"
-              onClick={onOpenNewTask}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              <span className="font-label text-label-lg hidden sm:inline">New Task</span>
-            </button>
+            <Button variant="primary" size="sm" onClick={onOpenNewTask}>
+              <Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+              <span className="hidden sm:inline">New task</span>
+            </Button>
           </div>
         </header>
 
@@ -205,13 +234,13 @@ export function WorkspaceShell({
 
       {/* Mobile Sidebar Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Workspace menu">
           <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-light-on-surface/40 dark:bg-dark-background/70"
+            className="fixed inset-0 bg-light-on-surface/40 dark:bg-dark-background/75"
           />
-          <div className="relative w-64 max-w-[80vw] min-h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between">
-            <div className="flex flex-col gap-gutter-lg">
+          <div className="relative w-64 max-w-[82vw] min-h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col justify-between">
+            <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between">
                 <button
                   type="button"
@@ -219,10 +248,10 @@ export function WorkspaceShell({
                     setMobileMenuOpen(false);
                     onNavigate('landing');
                   }}
-                  className="flex items-center gap-gutter-sm"
+                  className="flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="w-7 h-7 rounded bg-gradient-to-b from-brand-indigo to-light-primary flex items-center justify-center text-light-on-primary">
-                    <CheckSquare className="w-4 h-4" strokeWidth={1.75} />
+                  <span className="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">
+                    <CheckSquare className="w-3.5 h-3.5" strokeWidth={2} />
                   </span>
                   <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                     TaskHub
@@ -232,9 +261,9 @@ export function WorkspaceShell({
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close menu"
-                  className="p-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
+                  className="p-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.5} />
+                  <X className="w-4 h-4" strokeWidth={1.6} />
                 </button>
               </div>
 
@@ -250,23 +279,46 @@ export function WorkspaceShell({
                         setMobileMenuOpen(false);
                         onNavigate(item.id);
                       }}
-                      className={`flex items-center justify-between gap-gutter-sm px-3 py-2 rounded font-label text-label-lg ${
+                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-sm font-label text-label-lg cursor-pointer ${
                         isActive
                           ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
                           : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
                       }`}
                     >
-                      <span className="flex items-center gap-gutter-sm">
-                        <Icon className="w-4 h-4" strokeWidth={1.5} />
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="w-4 h-4" strokeWidth={1.6} />
                         <span>{item.label}</span>
                       </span>
-                      {item.id === 'tasks' && (
-                        <span className="text-label-md tabular-nums">{activeTaskCount}</span>
+                      {item.id === 'tasks' && activeTaskCount > 0 && (
+                        <span className="text-caption tabular-nums">{activeTaskCount}</span>
                       )}
                     </button>
                   );
                 })}
               </nav>
+            </div>
+
+            <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Avatar src={user.avatar} name={user.name} size="sm" />
+                <div className="min-w-0">
+                  <p className="font-label text-label-md truncate">{user.name}</p>
+                  <p className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    {user.email}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onSignOut();
+                }}
+                aria-label="Sign out"
+                className="p-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" strokeWidth={1.6} />
+              </button>
             </div>
           </div>
         </div>

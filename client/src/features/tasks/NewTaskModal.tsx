@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { X } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
+import { Modal } from '../../components/ui/Modal';
+import { getTodayIso } from '../../lib/format';
 import type { ProjectItem, TaskPriority, TaskStatus, TeamMember } from '../../types';
 
 interface NewTaskModalProps {
   open: boolean;
   projects: ProjectItem[];
   team: TeamMember[];
+  currentUserId: string;
   defaultProjectId?: string;
   defaultDueDate?: string;
   onClose: () => void;
@@ -24,6 +27,7 @@ export function NewTaskModal({
   open,
   projects,
   team,
+  currentUserId,
   defaultProjectId,
   defaultDueDate,
   onClose,
@@ -34,8 +38,8 @@ export function NewTaskModal({
   const [projectId, setProjectId] = useState('');
   const [priority, setPriority] = useState<TaskPriority>('Medium');
   const [status, setStatus] = useState<TaskStatus>('To Do');
-  const [dueDate, setDueDate] = useState('2026-12-15');
-  const [assigneeId, setAssigneeId] = useState('member-alex');
+  const [dueDate, setDueDate] = useState(getTodayIso());
+  const [assigneeId, setAssigneeId] = useState(currentUserId);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -46,16 +50,16 @@ export function NewTaskModal({
       setProjectId(defaultProjectId || projects[0]?.id || '');
       setPriority('Medium');
       setStatus('To Do');
-      setDueDate(defaultDueDate || '2026-12-15');
-      setAssigneeId(team[0]?.id || 'member-alex');
+      setDueDate(defaultDueDate || getTodayIso());
+      setAssigneeId(team.find((m) => m.id === currentUserId)?.id || team[0]?.id || currentUserId);
       setError('');
     }
-  }, [open, defaultProjectId, defaultDueDate, projects, team]);
-
-  if (!open) return null;
+  }, [open, defaultProjectId, defaultDueDate, projects, team, currentUserId]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     if (!title.trim()) {
       setError('Please enter a task title.');
       return;
@@ -65,6 +69,11 @@ export function NewTaskModal({
       setError('Create a project first before adding a task.');
       return;
     }
+    if (!dueDate) {
+      setError('Please choose a valid due date.');
+      return;
+    }
+
     setSubmitting(true);
     setError('');
     try {
@@ -86,140 +95,129 @@ export function NewTaskModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div onClick={onClose} className="fixed inset-0 bg-light-on-surface/40 dark:bg-dark-background/70" />
-      <div className="relative z-10 w-full max-w-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
-        <div className="flex items-center justify-between">
-          <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-            New task
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer"
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="New task"
+      description="Add an actionable work item to one of your projects."
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        {error && (
+          <div
+            role="alert"
+            className="px-3 py-2 rounded-sm border border-light-danger/30 bg-light-danger-container dark:bg-dark-danger-container text-light-on-danger-container dark:text-dark-on-danger-container font-label text-label-md"
           >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-        </div>
+            {error}
+          </div>
+        )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-          {error && (
-            <div className="px-3 py-2 rounded bg-light-danger-container dark:bg-dark-danger-container text-light-on-danger-container dark:text-dark-on-danger-container font-label text-label-md">
-              {error}
-            </div>
-          )}
+        <label className="flex flex-col gap-1">
+          <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+            Task title
+          </span>
+          <input
+            type="text"
+            required
+            autoFocus
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Finalize API validation rules"
+            className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
+          />
+        </label>
 
-          <label className="flex flex-col gap-gutter-xs">
+        <label className="flex flex-col gap-1">
+          <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+            Description
+          </span>
+          <textarea
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Optional scope or acceptance criteria..."
+            className="w-full rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none resize-none"
+          />
+        </label>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1">
             <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-              Task title
+              Project
             </span>
-            <input
-              type="text"
-              required
-              autoFocus
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Ship Redis cache metrics endpoint"
-              className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none"
-            />
-          </label>
-
-          <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-              Description
-            </span>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional details or acceptance notes..."
-              className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:ring-2 focus:ring-brand-indigo/20 focus:outline-none resize-none"
-            />
-          </label>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                Project
-              </span>
-              <select
-                value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
-                className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
-              >
-                {projects.map((p) => (
+            <select
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              disabled={projects.length === 0}
+              className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
+            >
+              {projects.length === 0 ? (
+                <option value="">No projects available</option>
+              ) : (
+                projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
-                ))}
-              </select>
-            </label>
+                ))
+              )}
+            </select>
+          </label>
 
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                Assignee
-              </span>
-              <select
-                value={assigneeId}
-                onChange={(e) => setAssigneeId(e.target.value)}
-                className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
-              >
-                {team.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                Priority
-              </span>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
-              >
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-                <option value="Overdue">Overdue</option>
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                Due date
-              </span>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
-              />
-            </label>
-          </div>
-
-          <div className="flex items-center justify-end gap-gutter-sm pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-gutter-md py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer"
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              Assignee
+            </span>
+            <select
+              value={assigneeId}
+              onChange={(e) => setAssigneeId(e.target.value)}
+              className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-gutter-md py-2 rounded bg-gradient-to-b from-brand-indigo-deep to-light-primary dark:from-brand-indigo dark:to-brand-indigo-deep text-light-on-primary shadow-sm hover:opacity-95 disabled:opacity-60 font-label text-label-lg cursor-pointer"
+              {team.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              Priority
+            </span>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as TaskPriority)}
+              className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
             >
-              {submitting ? 'Creating...' : 'Create task'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              Due date
+            </span>
+            <input
+              type="date"
+              required
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="w-full h-9 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-indigo focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" loading={submitting} disabled={projects.length === 0}>
+            {submitting ? 'Creating...' : 'Create task'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

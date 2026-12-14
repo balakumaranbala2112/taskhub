@@ -2,13 +2,23 @@ import { apiRequest } from '../../lib/apiClient';
 import type { Subtask, TaskItem, TaskPriority, TaskStatus } from '../../types';
 
 export const tasksService = {
-  getTasks(params?: { status?: string; projectId?: string; search?: string }) {
+  getTasks(params?: {
+    status?: string;
+    priority?: string;
+    projectId?: string;
+    search?: string;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
+  }) {
     const qs = new URLSearchParams();
     if (params?.status) qs.set('status', params.status);
+    if (params?.priority) qs.set('priority', params.priority);
     if (params?.projectId) qs.set('projectId', params.projectId);
     if (params?.search) qs.set('search', params.search);
+    if (params?.sortBy) qs.set('sortBy', params.sortBy);
+    if (params?.sortOrder) qs.set('sortOrder', params.sortOrder);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return apiRequest<{ tasks: TaskItem[] }>(`/api/tasks${suffix}`);
+    return apiRequest<{ tasks: TaskItem[]; total: number }>(`/api/tasks${suffix}`);
   },
 
   getTask(taskId: string) {

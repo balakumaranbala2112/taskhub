@@ -1,10 +1,12 @@
 import { ActivityModel } from '../models/Activity.ts';
 import { ProjectModel } from '../models/Project.ts';
 import { TaskModel } from '../models/Task.ts';
+import { WorkspaceModel } from '../models/Workspace.ts';
 
 export interface ActivityRecord {
   id: string;
   ownerId: string;
+  workspaceId: string;
   actorId: string;
   actorName: string;
   actorAvatar: string;
@@ -19,6 +21,7 @@ export async function listActivities(ownerId: string, limit = 20): Promise<Activ
   return docs.map((d) => ({
     id: String(d._id),
     ownerId: d.ownerId,
+    workspaceId: d.workspaceId,
     actorId: d.actorId,
     actorName: d.actorName,
     actorAvatar: d.actorAvatar,
@@ -32,6 +35,7 @@ export async function listActivities(ownerId: string, limit = 20): Promise<Activ
 export async function recordActivity(
   ownerId: string,
   input: {
+    workspaceId: string;
     actorId: string;
     actorName: string;
     actorAvatar: string;
@@ -43,6 +47,7 @@ export async function recordActivity(
 ): Promise<ActivityRecord> {
   const doc = await ActivityModel.create({
     ownerId,
+    workspaceId: input.workspaceId,
     actorId: input.actorId,
     actorName: input.actorName,
     actorAvatar: input.actorAvatar,
@@ -55,6 +60,7 @@ export async function recordActivity(
   return {
     id: String(doc._id),
     ownerId: doc.ownerId,
+    workspaceId: doc.workspaceId,
     actorId: doc.actorId,
     actorName: doc.actorName,
     actorAvatar: doc.actorAvatar,
@@ -70,5 +76,6 @@ export async function clearWorkspaceData(ownerId: string): Promise<void> {
     TaskModel.deleteMany({ ownerId }),
     ProjectModel.deleteMany({ ownerId }),
     ActivityModel.deleteMany({ ownerId }),
+    WorkspaceModel.updateOne({ ownerId }, { $set: { seeded: false } }),
   ]);
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ToastContainer, type ToastMessage } from '../components/ui/Toast';
 import { analyticsService } from '../features/analytics/analyticsService';
 import { AnalyticsPage } from '../features/analytics/AnalyticsPage';
 import { authService } from '../features/auth/authService';
@@ -19,6 +20,7 @@ import { NewTaskModal } from '../features/tasks/NewTaskModal';
 import { TaskDetailDrawer } from '../features/tasks/TaskDetailDrawer';
 import { tasksService } from '../features/tasks/tasksService';
 import { WorkspaceShell } from '../layouts/WorkspaceShell';
+import { registerSessionExpiredHandler } from '../lib/apiClient';
 import type {
   AnalyticsData,
   DashboardData,
@@ -32,6 +34,7 @@ import type {
   TaskStatus,
   TeamMember,
   UserProfile,
+  WorkspaceInfo,
 } from '../types';
 
 const ROUTE_TO_PATH: Record<RouteView, string> = {
@@ -66,9 +69,11 @@ export default function App() {
   const [route, setRouteState] = useState<RouteView>(readRouteFromPath);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [sessionChecking, setSessionChecking] = useState<boolean>(true);
+  const [workspaceLoading, setWorkspaceLoading] = useState<boolean>(false);
   const [launchingDemo, setLaunchingDemo] = useState(false);
 
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null);
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -82,7 +87,21 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [newTaskOpen, setNewTaskOpen] = useState(false);
   const [newTaskDate, setNewTaskDate] = useState<string | undefined>(undefined);
-  const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const pushToast = useCallback((type: 'error' | 'success', message: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, type, message }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 4500);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
 
   const navigate = useCallback((nextRoute: RouteView, replace = false) => {
     setRouteState(nextRoute);
@@ -95,6 +114,30 @@ export default function App() {
       }
     }
   }, []);
+
+  const clearSessionState = useCallback(() => {
+    setUser(null);
+    setWorkspace(null);
+    setTeam([]);
+    setTasks([]);
+    setProjects([]);
+    setDashboard(null);
+    setAnalytics(null);
+    setNotifications([]);
+    setUnreadCount(0);
+    setSelectedTaskId(null);
+    setProjectFilterId(null);
+    setToasts([]);
+  }, []);
+
+  // Register global 401/refresh-failure handler
+  useEffect(() => {
+    return registerSessionExpiredHandler(() => {
+      clearSessionState();
+      navigate('auth', true);
+      pushToast('error', 'Your session has expired. Please sign in again.');
+    });
+  }, [clearSessionState, navigate, pushToast]);
 
   // Sync browser back/forward navigation
   useEffect(() => {
@@ -116,7 +159,7 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Global ⌘K / Ctrl+K shortcut for workspace command palette
+  // Global Cmd+K / Ctrl+K shortcut for workspace command palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -130,6 +173,7 @@ export default function App() {
   }, [user]);
 
   const refreshWorkspace = useCallback(async () => {
+    setWorkspaceLoading(true);
     try {
       const [dashRes, tasksRes, projRes, analyticsRes, notifRes] = await Promise.all([
         dashboardService.getDashboard(),
@@ -145,9 +189,11 @@ export default function App() {
       setNotifications(notifRes.items);
       setUnreadCount(notifRes.unreadCount);
     } catch (err) {
-      console.error('Failed to sync workspace data:', err);
+      pushToast('error', err instanceof Error ? err.message : 'Failed to load workspace data.');
+    } finally {
+      setWorkspaceLoading(false);
     }
-  }, []);
+  }, [pushToast]);
 
   // Restore session from HttpOnly cookie via /api/auth/me on initial mount
   useEffect(() => {
@@ -158,6 +204,7 @@ export default function App() {
         if (!active) return;
         setUser(res.user);
         setTeam(res.team);
+        setWorkspace(res.workspace);
         try {
           if (!localStorage.getItem('taskhub-theme')) {
             setIsDark(res.user.theme === 'dark');
@@ -172,7 +219,7 @@ export default function App() {
         await refreshWorkspace();
       } catch {
         if (!active) return;
-        setUser(null);
+        clearSessionState();
       } finally {
         if (active) setSessionChecking(false);
       }
@@ -181,12 +228,13 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [navigate, refreshWorkspace]);
+  }, [clearSessionState, navigate, refreshWorkspace]);
 
   const handleAuthenticated = useCallback(
-    async (loggedInUser: UserProfile, teamList: TeamMember[]) => {
+    async (loggedInUser: UserProfile, teamList: TeamMember[], ws: WorkspaceInfo) => {
       setUser(loggedInUser);
       setTeam(teamList);
+      setWorkspace(ws);
       navigate('dashboard');
       await refreshWorkspace();
     },
@@ -202,7 +250,9 @@ export default function App() {
     setLaunchingDemo(true);
     try {
       const res = await authService.loginDemo();
-      await handleAuthenticated(res.user, res.team);
+      await handleAuthenticated(res.user, res.team, res.workspace);
+    } catch (err) {
+      pushToast('error', err instanceof Error ? err.message : 'Failed to start demo workspace.');
     } finally {
       setLaunchingDemo(false);
     }
@@ -220,7 +270,7 @@ export default function App() {
       await refreshWorkspace();
     } catch (err) {
       setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: previousStatus } : t)));
-      console.error('Failed to update task status:', err);
+      pushToast('error', err instanceof Error ? err.message : 'Failed to update task status.');
     }
   };
 
@@ -234,7 +284,7 @@ export default function App() {
       await refreshWorkspace();
     } catch (err) {
       setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: previousStatus } : t)));
-      console.error('Failed to move task status:', err);
+      pushToast('error', err instanceof Error ? err.message : 'Failed to update task status.');
     }
   };
 
@@ -265,6 +315,7 @@ export default function App() {
   const handleDeleteTask = async (taskId: string) => {
     await tasksService.deleteTask(taskId);
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    pushToast('success', 'Task deleted.');
     await refreshWorkspace();
   };
 
@@ -279,41 +330,69 @@ export default function App() {
   }) => {
     const res = await tasksService.createTask(input);
     setTasks((prev) => [...prev, res.task]);
+    pushToast('success', 'Task created.');
     await refreshWorkspace();
   };
 
-  const handleCreateProject = async (input: {
-    name: string;
-    description: string;
-    status: ProjectStatus;
-    dueDate: string;
-    memberIds: string[];
-  }) => {
-    await projectsService.createProject(input);
+  const handleSaveProject = async (
+    input: {
+      name: string;
+      description: string;
+      status: ProjectStatus;
+      dueDate: string;
+      memberIds: string[];
+    },
+    projectId?: string
+  ) => {
+    if (projectId) {
+      await projectsService.updateProject(projectId, input);
+      pushToast('success', 'Project updated.');
+    } else {
+      await projectsService.createProject(input);
+      pushToast('success', 'Project created.');
+    }
     await refreshWorkspace();
+  };
+
+  const handleDeleteProject = async (projectId: string) => {
+    try {
+      await projectsService.deleteProject(projectId);
+      if (projectFilterId === projectId) {
+        setProjectFilterId(null);
+      }
+      pushToast('success', 'Project deleted.');
+      await refreshWorkspace();
+    } catch (err) {
+      pushToast('error', err instanceof Error ? err.message : 'Failed to delete project.');
+      throw err;
+    }
   };
 
   const handleUpdateProfile = async (input: {
     name?: string;
     email?: string;
-    dailyDigest?: boolean;
+    role?: string;
     theme?: 'light' | 'dark';
   }) => {
     const res = await settingsService.updateProfile(input);
     setUser(res.user);
+    setTeam(res.team);
     await refreshWorkspace();
+  };
+
+  const handleChangePassword = async (input: {
+    currentPassword: string;
+    newPassword: string;
+  }) => {
+    await settingsService.changePassword(input);
+    pushToast('success', 'Password updated.');
   };
 
   const handleSignOut = async () => {
     try {
       await authService.logout();
     } finally {
-      setUser(null);
-      setTasks([]);
-      setProjects([]);
-      setDashboard(null);
-      setAnalytics(null);
-      setSelectedTaskId(null);
+      clearSessionState();
       navigate('landing');
     }
   };
@@ -321,6 +400,8 @@ export default function App() {
   const handleDeleteWorkspace = async () => {
     await settingsService.deleteWorkspace();
     setSelectedTaskId(null);
+    setProjectFilterId(null);
+    pushToast('success', 'Workspace data cleared.');
     await refreshWorkspace();
   };
 
@@ -337,31 +418,37 @@ export default function App() {
     );
   }
 
-  // Public screens
   if (route === 'landing') {
     return (
-      <LandingPage
-        isDark={isDark}
-        onToggleTheme={handleToggleTheme}
-        onOpenAuth={(mode = 'signin') => {
-          setAuthMode(mode);
-          navigate('auth');
-        }}
-        onEnterWorkspace={() => void handleEnterWorkspace()}
-        launchingDemo={launchingDemo}
-      />
+      <>
+        <LandingPage
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+          onOpenAuth={(mode = 'signin') => {
+            setAuthMode(mode);
+            navigate('auth');
+          }}
+          onEnterWorkspace={() => void handleEnterWorkspace()}
+          launchingDemo={launchingDemo}
+          isSignedIn={Boolean(user)}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
     );
   }
 
   if (route === 'auth' || !user) {
     return (
-      <AuthPage
-        initialMode={authMode}
-        isDark={isDark}
-        onToggleTheme={handleToggleTheme}
-        onBackToLanding={() => navigate('landing')}
-        onAuthenticated={(u, t) => void handleAuthenticated(u, t)}
-      />
+      <>
+        <AuthPage
+          initialMode={authMode}
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+          onBackToLanding={() => navigate('landing')}
+          onAuthenticated={(u, t, ws) => void handleAuthenticated(u, t, ws)}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -377,6 +464,7 @@ export default function App() {
           navigate(nextRoute);
         }}
         user={user}
+        workspace={workspace}
         activeTaskCount={activeTaskCount}
         isDark={isDark}
         onToggleTheme={handleToggleTheme}
@@ -385,6 +473,7 @@ export default function App() {
           setNewTaskDate(undefined);
           setNewTaskOpen(true);
         }}
+        onSignOut={() => void handleSignOut()}
         notifications={notifications}
         unreadCount={unreadCount}
         onMarkNotificationsRead={() => void handleMarkNotificationsRead()}
@@ -394,6 +483,7 @@ export default function App() {
             user={user}
             data={dashboard}
             team={team}
+            loading={workspaceLoading && !dashboard}
             onToggleTaskComplete={(task) => void handleToggleTaskComplete(task)}
             onOpenTask={(task) => setSelectedTaskId(task.id)}
             onSelectProject={(project) => {
@@ -401,6 +491,14 @@ export default function App() {
               navigate('tasks');
             }}
             onNavigate={(next) => navigate(next)}
+            onOpenNewProject={() => {
+              setEditingProject(null);
+              setProjectModalOpen(true);
+            }}
+            onOpenNewTask={() => {
+              setNewTaskDate(undefined);
+              setNewTaskOpen(true);
+            }}
           />
         )}
 
@@ -414,6 +512,10 @@ export default function App() {
             onToggleTaskComplete={(task) => void handleToggleTaskComplete(task)}
             onMoveTaskStatus={(taskId, status) => void handleMoveTaskStatus(taskId, status)}
             onOpenTask={(task) => setSelectedTaskId(task.id)}
+            onOpenNewTask={() => {
+              setNewTaskDate(undefined);
+              setNewTaskOpen(true);
+            }}
           />
         )}
 
@@ -425,7 +527,15 @@ export default function App() {
               setProjectFilterId(project.id);
               navigate('tasks');
             }}
-            onOpenNewProject={() => setNewProjectOpen(true)}
+            onOpenNewProject={() => {
+              setEditingProject(null);
+              setProjectModalOpen(true);
+            }}
+            onEditProject={(project) => {
+              setEditingProject(project);
+              setProjectModalOpen(true);
+            }}
+            onDeleteProject={handleDeleteProject}
           />
         )}
 
@@ -450,9 +560,11 @@ export default function App() {
         {route === 'settings' && (
           <SettingsPage
             user={user}
+            workspace={workspace}
             isDark={isDark}
             onSetTheme={handleSetTheme}
             onUpdateProfile={handleUpdateProfile}
+            onChangePassword={handleChangePassword}
             onSignOut={handleSignOut}
             onDeleteWorkspace={handleDeleteWorkspace}
           />
@@ -492,6 +604,7 @@ export default function App() {
         open={newTaskOpen}
         projects={projects}
         team={team}
+        currentUserId={user.id}
         defaultProjectId={projectFilterId ?? undefined}
         defaultDueDate={newTaskDate}
         onClose={() => setNewTaskOpen(false)}
@@ -499,11 +612,18 @@ export default function App() {
       />
 
       <NewProjectModal
-        open={newProjectOpen}
+        open={projectModalOpen}
+        project={editingProject}
         team={team}
-        onClose={() => setNewProjectOpen(false)}
-        onSubmit={handleCreateProject}
+        currentUserId={user.id}
+        onClose={() => {
+          setProjectModalOpen(false);
+          setEditingProject(null);
+        }}
+        onSubmit={handleSaveProject}
       />
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </>
   );
 }

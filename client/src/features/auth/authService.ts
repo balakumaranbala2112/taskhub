@@ -1,9 +1,10 @@
 import { apiRequest } from '../../lib/apiClient';
-import type { TeamMember, UserProfile } from '../../types';
+import type { TeamMember, UserProfile, WorkspaceInfo } from '../../types';
 
 export interface AuthSessionResponse {
   user: UserProfile;
   team: TeamMember[];
+  workspace: WorkspaceInfo;
 }
 
 export const authService = {

@@ -3,6 +3,12 @@ import { cacheGet, cacheSet } from './cacheService.ts';
 import { listProjects } from './projectService.ts';
 import { listTasks } from './taskService.ts';
 
+function isoDayOffset(daysOffset: number): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + daysOffset);
+  return date.toISOString().slice(0, 10);
+}
+
 export async function getDashboardSummary(userId: string): Promise<{
   payload: Record<string, unknown>;
   cacheHit: boolean;
@@ -19,10 +25,44 @@ export async function getDashboardSummary(userId: string): Promise<{
     listActivities(userId, 6),
   ]);
 
+  const todayIso = isoDayOffset(0);
+  const tomorrowIso = isoDayOffset(1);
+  const sevenDaysAgoIso = isoDayOffset(-6);
+  const fourteenDaysAgoIso = isoDayOffset(-13);
+  const eightDaysAgoIso = isoDayOffset(-7);
+
   const completedTasks = tasks.filter((t) => t.status === 'Completed');
+  const completedThisWeek = completedTasks.filter((t) => {
+    const day = (t.completedAt ?? t.createdAt).slice(0, 10);
+    return day >= sevenDaysAgoIso && day <= todayIso;
+  }).length;
+
+  const completedPrevWeek = completedTasks.filter((t) => {
+    const day = (t.completedAt ?? t.createdAt).slice(0, 10);
+    return day >= fourteenDaysAgoIso && day <= eightDaysAgoIso;
+  }).length;
+
+  const completedDelta =
+    completedPrevWeek > 0
+      ? `${completedThisWeek >= completedPrevWeek ? '+' : ''}${Math.round(
+          ((completedThisWeek - completedPrevWeek) / completedPrevWeek) * 100
+        )}% vs prior 7d`
+      : completedThisWeek > 0
+        ? `${completedThisWeek} in last 7d`
+        : 'No completions yet';
+
   const inProgressTasks = tasks.filter((t) => t.status === 'In Progress');
-  const overdueTasks = tasks.filter((t) => t.status !== 'Completed' && t.priority === 'Overdue');
+  const overdueTasks = tasks.filter(
+    (t) => t.status !== 'Completed' && (t.dueDate < todayIso || t.priority === 'Overdue')
+  );
+  const dueTodayCount = tasks.filter(
+    (t) => t.status !== 'Completed' && t.dueDate === todayIso
+  ).length;
+  const dueTomorrowCount = tasks.filter(
+    (t) => t.status !== 'Completed' && t.dueDate === tomorrowIso
+  ).length;
   const activeCount = tasks.filter((t) => t.status !== 'Completed').length;
+
   const sprintProgress =
     tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0;
 
@@ -36,17 +76,29 @@ export async function getDashboardSummary(userId: string): Promise<{
     };
   });
 
+  // Sort focus tasks: incomplete first (overdue/today/earliest dueDate), then completed
+  const focusTasks = [...tasks]
+    .sort((a, b) => {
+      if (a.status === 'Completed' && b.status !== 'Completed') return 1;
+      if (a.status !== 'Completed' && b.status === 'Completed') return -1;
+      return a.dueDate.localeCompare(b.dueDate);
+    })
+    .slice(0, 6);
+
   const payload = {
     kpis: {
-      completedThisWeek: completedTasks.length + 20,
-      completedDelta: '+14% vs last wk',
+      completedThisWeek,
+      completedTotal: completedTasks.length,
+      completedDelta,
       inProgress: inProgressTasks.length,
-      dueTomorrow: tasks.filter((t) => t.status !== 'Completed' && t.dueDate === '2026-12-14').length,
+      dueToday: dueTodayCount,
+      dueTomorrow: dueTomorrowCount,
       overdue: overdueTasks.length,
-      sprintProgress: Math.max(sprintProgress, tasks.length >= 4 ? 78 : sprintProgress),
+      sprintProgress,
+      totalTaskCount: tasks.length,
       activeTaskCount: activeCount,
     },
-    focusTasks: tasks.slice(0, 6),
+    focusTasks,
     projects: projectSummaries,
     activities,
   };

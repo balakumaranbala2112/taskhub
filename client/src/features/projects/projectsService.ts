@@ -18,4 +18,26 @@ export const projectsService = {
       body: JSON.stringify(input),
     });
   },
+
+  updateProject(
+    projectId: string,
+    input: {
+      name?: string;
+      description?: string;
+      status?: ProjectStatus;
+      dueDate?: string;
+      memberIds?: string[];
+    }
+  ) {
+    return apiRequest<{ project: ProjectItem }>(`/api/projects/${encodeURIComponent(projectId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+  },
+
+  deleteProject(projectId: string) {
+    return apiRequest<{ ok: boolean }>(`/api/projects/${encodeURIComponent(projectId)}`, {
+      method: 'DELETE',
+    });
+  },
 };

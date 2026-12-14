@@ -8,12 +8,14 @@ import * as taskController from '../controllers/taskController.ts';
 import { requireAuth } from '../middleware/auth.ts';
 import { requireCsrf } from '../middleware/csrf.ts';
 import { redisRateLimiter } from '../middleware/rateLimit.ts';
-import { validateBody } from '../middleware/validate.ts';
+import { validateBody, validateParams, validateQuery } from '../middleware/validate.ts';
 import { asyncHandler } from '../utils/asyncHandler.ts';
+import { objectIdParamSchema } from '../validators/commonValidators.ts';
 import { createProjectSchema, updateProjectSchema } from '../validators/projectValidators.ts';
 import {
   commentSchema,
   createTaskSchema,
+  taskQuerySchema,
   updateTaskSchema,
 } from '../validators/taskValidators.ts';
 
@@ -25,28 +27,43 @@ workspaceRouter.use(requireAuth, requireCsrf);
 workspaceRouter.get('/dashboard', asyncHandler(dashboardController.getDashboard));
 
 // Tasks
-workspaceRouter.get('/tasks', asyncHandler(taskController.list));
+workspaceRouter.get('/tasks', validateQuery(taskQuerySchema), asyncHandler(taskController.list));
 workspaceRouter.post(
   '/tasks',
   redisRateLimiter('write-tasks', 60, 60),
   validateBody(createTaskSchema),
   asyncHandler(taskController.create)
 );
-workspaceRouter.get('/tasks/:id', asyncHandler(taskController.getById));
+workspaceRouter.get(
+  '/tasks/:id',
+  validateParams(objectIdParamSchema),
+  asyncHandler(taskController.getById)
+);
 workspaceRouter.patch(
   '/tasks/:id',
+  validateParams(objectIdParamSchema),
   validateBody(updateTaskSchema),
   asyncHandler(taskController.update)
 );
-workspaceRouter.delete('/tasks/:id', asyncHandler(taskController.remove));
+workspaceRouter.delete(
+  '/tasks/:id',
+  validateParams(objectIdParamSchema),
+  asyncHandler(taskController.remove)
+);
 workspaceRouter.post(
   '/tasks/:id/comments',
+  validateParams(objectIdParamSchema),
   validateBody(commentSchema),
   asyncHandler(taskController.addComment)
 );
 
 // Projects
 workspaceRouter.get('/projects', asyncHandler(projectController.list));
+workspaceRouter.get(
+  '/projects/:id',
+  validateParams(objectIdParamSchema),
+  asyncHandler(projectController.getById)
+);
 workspaceRouter.post(
   '/projects',
   redisRateLimiter('write-projects', 30, 60),
@@ -55,10 +72,15 @@ workspaceRouter.post(
 );
 workspaceRouter.patch(
   '/projects/:id',
+  validateParams(objectIdParamSchema),
   validateBody(updateProjectSchema),
   asyncHandler(projectController.update)
 );
-workspaceRouter.delete('/projects/:id', asyncHandler(projectController.remove));
+workspaceRouter.delete(
+  '/projects/:id',
+  validateParams(objectIdParamSchema),
+  asyncHandler(projectController.remove)
+);
 
 // Analytics & Activity
 workspaceRouter.get('/analytics', asyncHandler(analyticsController.getAnalytics));

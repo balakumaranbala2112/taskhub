@@ -1,15 +1,22 @@
 import { apiRequest } from '../../lib/apiClient';
-import type { UserProfile } from '../../types';
+import type { TeamMember, UserProfile } from '../../types';
 
 export const settingsService = {
   updateProfile(input: {
     name?: string;
     email?: string;
-    dailyDigest?: boolean;
+    role?: string;
     theme?: 'light' | 'dark';
   }) {
-    return apiRequest<{ user: UserProfile }>('/api/auth/profile', {
+    return apiRequest<{ user: UserProfile; team: TeamMember[] }>('/api/auth/profile', {
       method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+  },
+
+  changePassword(input: { currentPassword: string; newPassword: string }) {
+    return apiRequest<{ ok: boolean }>('/api/auth/password', {
+      method: 'POST',
       body: JSON.stringify(input),
     });
   },

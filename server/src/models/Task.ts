@@ -28,6 +28,7 @@ export interface ITaskDocument extends Document {
   dueDate: string;
   assigneeId: string;
   ownerId: string;
+  workspaceId: string;
   subtasks: ISubtask[];
   comments: ITaskComment[];
   completedAt?: string | null;
@@ -67,12 +68,17 @@ const TaskSchema = new Schema<ITaskDocument>(
     dueDate: { type: String, required: true },
     assigneeId: { type: String, required: true },
     ownerId: { type: String, required: true, index: true },
+    workspaceId: { type: String, required: true, index: true },
     subtasks: { type: [SubtaskSchema], default: [] },
     comments: { type: [TaskCommentSchema], default: [] },
     completedAt: { type: String, default: null },
   },
   { timestamps: true }
 );
+
+TaskSchema.index({ ownerId: 1, code: 1 }, { unique: true });
+TaskSchema.index({ ownerId: 1, status: 1, dueDate: 1 });
+TaskSchema.index({ ownerId: 1, projectId: 1 });
 
 export const TaskModel: Model<ITaskDocument> =
   (mongoose.models.Task as Model<ITaskDocument> | undefined) ??

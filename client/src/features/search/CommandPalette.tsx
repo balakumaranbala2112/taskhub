@@ -51,7 +51,8 @@ export function CommandPalette({
       setQuery('');
       return;
     }
-    setTimeout(() => inputRef.current?.focus(), 20);
+    const timer = setTimeout(() => inputRef.current?.focus(), 20);
+    return () => clearTimeout(timer);
   }, [open]);
 
   useEffect(() => {
@@ -80,7 +81,11 @@ export function CommandPalette({
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
-      } else if (e.shiftKey && (e.key === 'C' || e.key === 'c') && document.activeElement !== inputRef.current) {
+      } else if (
+        e.shiftKey &&
+        (e.key === 'C' || e.key === 'c') &&
+        document.activeElement !== inputRef.current
+      ) {
         e.preventDefault();
         onClose();
         onCreateTask();
@@ -107,10 +112,9 @@ export function CommandPalette({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-light-on-surface/40 dark:bg-dark-background/70"
+        className="fixed inset-0 bg-light-on-surface/40 dark:bg-dark-background/70 backdrop-blur-[1px]"
       />
-      <div className="relative z-10 w-full max-w-xl rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl overflow-hidden">
-        {/* Search Input */}
+      <div className="relative z-10 w-full max-w-xl rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant shadow-lg overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
           <Search
             className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
@@ -124,13 +128,12 @@ export function CommandPalette({
             placeholder="Search tasks, projects, or jump to a view..."
             className="flex-1 bg-transparent font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none"
           />
-          <kbd className="px-1.5 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <kbd className="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-2 flex flex-col gap-3">
-          {/* Quick Actions */}
           <div className="flex flex-col gap-0.5">
             <span className="px-2.5 py-1 font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Quick actions
@@ -170,7 +173,6 @@ export function CommandPalette({
             </button>
           </div>
 
-          {/* Redis Recent Searches */}
           {!query && results.recentSearches.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <span className="px-2.5 py-1 font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -192,14 +194,13 @@ export function CommandPalette({
             </div>
           )}
 
-          {/* Tasks */}
           <div className="flex flex-col gap-0.5">
             <span className="px-2.5 py-1 font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Tasks {loading ? '· Searching...' : ''}
             </span>
             {results.tasks.length === 0 ? (
               <p className="px-2.5 py-2 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                No matching tasks found.
+                {query ? 'No matching tasks found.' : 'No tasks in this workspace yet.'}
               </p>
             ) : (
               results.tasks.map((task) => (
@@ -231,7 +232,6 @@ export function CommandPalette({
             )}
           </div>
 
-          {/* Projects */}
           {results.projects.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <span className="px-2.5 py-1 font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -262,7 +262,6 @@ export function CommandPalette({
             </div>
           )}
 
-          {/* Navigation Jump */}
           {!query && (
             <div className="flex flex-col gap-0.5">
               <span className="px-2.5 py-1 font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">

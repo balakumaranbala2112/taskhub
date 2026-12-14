@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import { AVATARS, TEAM_MEMBERS, type TeamMember } from '../config/seedData.ts';
 import { UserModel, type IUserDocument } from '../models/User.ts';
 import { AppError } from '../utils/AppError.ts';
 
@@ -10,8 +9,8 @@ export interface UserRecord {
   passwordHash: string;
   role: string;
   avatar: string;
-  dailyDigest: boolean;
   theme: 'light' | 'dark';
+  isDemo: boolean;
   createdAt: string;
 }
 
@@ -21,8 +20,8 @@ export interface PublicUser {
   email: string;
   role: string;
   avatar: string;
-  dailyDigest: boolean;
   theme: 'light' | 'dark';
+  isDemo: boolean;
 }
 
 function toUserRecord(doc: {
@@ -32,8 +31,8 @@ function toUserRecord(doc: {
   passwordHash: string;
   role: string;
   avatar: string;
-  dailyDigest: boolean;
   theme: 'light' | 'dark';
+  isDemo?: boolean;
   createdAt?: Date;
 }): UserRecord {
   return {
@@ -43,8 +42,8 @@ function toUserRecord(doc: {
     passwordHash: doc.passwordHash,
     role: doc.role,
     avatar: doc.avatar,
-    dailyDigest: doc.dailyDigest,
     theme: doc.theme,
+    isDemo: Boolean(doc.isDemo),
     createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
   };
 }
@@ -56,8 +55,8 @@ export function sanitizeUser(user: UserRecord): PublicUser {
     email: user.email,
     role: user.role,
     avatar: user.avatar,
-    dailyDigest: user.dailyDigest,
     theme: user.theme,
+    isDemo: user.isDemo,
   };
 }
 
@@ -79,32 +78,33 @@ export async function createUser(input: {
   passwordHash: string;
   role?: string;
   avatar?: string;
-  dailyDigest?: boolean;
   theme?: 'light' | 'dark';
+  isDemo?: boolean;
 }): Promise<UserRecord> {
   const normalized = input.email.trim().toLowerCase();
   const doc: IUserDocument = await UserModel.create({
     name: input.name.trim(),
     email: normalized,
     passwordHash: input.passwordHash,
-    role: input.role ?? 'Product Lead · TaskHub Workspace',
-    avatar: input.avatar ?? AVATARS.alex,
-    dailyDigest: input.dailyDigest ?? true,
+    role: input.role?.trim() || 'Workspace Owner',
+    avatar: input.avatar ?? '',
     theme: input.theme ?? 'light',
+    isDemo: input.isDemo ?? false,
   });
   return toUserRecord(doc);
 }
 
 export async function updateUserProfile(
   userId: string,
-  updates: Partial<Pick<UserRecord, 'name' | 'email' | 'dailyDigest' | 'theme'>>
+  updates: Partial<Pick<UserRecord, 'name' | 'email' | 'role' | 'theme'>>
 ): Promise<UserRecord> {
   if (!mongoose.isValidObjectId(userId)) {
     throw AppError.notFound('User not found');
   }
 
-  const payload: Partial<Pick<IUserDocument, 'name' | 'email' | 'dailyDigest' | 'theme'>> = {};
+  const payload: Partial<Pick<IUserDocument, 'name' | 'email' | 'role' | 'theme'>> = {};
   if (updates.name !== undefined) payload.name = updates.name.trim();
+  if (updates.role !== undefined) payload.role = updates.role.trim();
   if (updates.email !== undefined) {
     const normalizedEmail = updates.email.trim().toLowerCase();
     const existing = await UserModel.findOne({
@@ -116,16 +116,21 @@ export async function updateUserProfile(
     }
     payload.email = normalizedEmail;
   }
-  if (updates.dailyDigest !== undefined) payload.dailyDigest = updates.dailyDigest;
   if (updates.theme !== undefined) payload.theme = updates.theme;
 
-  const doc = await UserModel.findByIdAndUpdate(userId, { $set: payload }, { new: true }).lean();
+  const doc = await UserModel.findByIdAndUpdate(userId, { $set: payload }, { returnDocument: 'after' }).lean();
   if (!doc) {
     throw AppError.notFound('User not found');
   }
   return toUserRecord(doc);
 }
 
-export function getTeamMembers(): TeamMember[] {
-  return TEAM_MEMBERS;
+export async function updateUserPasswordHash(userId: string, passwordHash: string): Promise<void> {
+  if (!mongoose.isValidObjectId(userId)) {
+    throw AppError.notFound('User not found');
+  }
+  const res = await UserModel.updateOne({ _id: userId }, { $set: { passwordHash } });
+  if (!res.matchedCount) {
+    throw AppError.notFound('User not found');
+  }
 }
