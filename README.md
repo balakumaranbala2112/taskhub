@@ -7,21 +7,22 @@ A full-stack TypeScript task and project management application structured as an
 ## Table of Contents
 
 1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Technology Stack](#technology-stack)
-4. [Complete Folder Structure](#complete-folder-structure)
-5. [Prerequisites](#prerequisites)
-6. [Installation Instructions](#installation-instructions)
-7. [Environment Variable Configuration](#environment-variable-configuration)
-8. [MongoDB and Redis Startup](#mongodb-and-redis-startup)
-9. [Frontend Startup](#frontend-startup)
-10. [Backend Startup](#backend-startup)
-11. [Development Workflow](#development-workflow)
-12. [API Endpoints](#api-endpoints)
-13. [Production Build](#production-build)
-14. [Production Startup & Hosting Strategy](#production-startup--hosting-strategy)
-15. [Security Notes](#security-notes)
-16. [Troubleshooting](#troubleshooting)
+2. [Screenshots](#screenshots)
+3. [Features](#features)
+4. [Technology Stack](#technology-stack)
+5. [Complete Folder Structure](#complete-folder-structure)
+6. [Prerequisites](#prerequisites)
+7. [Installation Instructions](#installation-instructions)
+8. [Environment Variable Configuration](#environment-variable-configuration)
+9. [MongoDB and Redis Startup](#mongodb-and-redis-startup)
+10. [Frontend Startup](#frontend-startup)
+11. [Backend Startup](#backend-startup)
+12. [Development Workflow](#development-workflow)
+13. [API Endpoints](#api-endpoints)
+14. [Production Build](#production-build)
+15. [Production Startup & Hosting Strategy](#production-startup--hosting-strategy)
+16. [Security Notes](#security-notes)
+17. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -30,6 +31,24 @@ A full-stack TypeScript task and project management application structured as an
 TaskHub is a focused project and task management workspace. It separates the React/Vite SPA (`client/`) and the Express/Mongoose/Redis REST API (`server/`) into two independent npm packages with separate `package.json`, `package-lock.json`, `tsconfig.json`, and `.env` configurations.
 
 In development, the frontend runs on `http://localhost:5173` and forwards `/api/*` requests through Vite's development proxy to the Express API running on `http://localhost:3000`.
+
+---
+
+## Screenshots
+
+All live application screenshots are organized by page inside `docs/screenshots/`:
+
+| Page / View | Screenshots |
+| :--- | :--- |
+| Home / Landing | [Light](docs/screenshots/home/landing-light.png) · [Dark](docs/screenshots/home/landing-dark.png) |
+| Authentication | [Sign In](docs/screenshots/auth/signin.png) · [Create Account](docs/screenshots/auth/signup.png) |
+| Dashboard | [Light](docs/screenshots/dashboard/dashboard-light.png) · [Dark](docs/screenshots/dashboard/dashboard-dark.png) |
+| Tasks & Modals | [List View](docs/screenshots/tasks/tasks-list.png) · [Kanban Board](docs/screenshots/tasks/tasks-board.png) · [Task Drawer](docs/screenshots/tasks/task-detail-drawer.png) · [New Task](docs/screenshots/tasks/new-task-modal.png) |
+| Projects | [Projects Overview](docs/screenshots/projects/projects-overview.png) · [New Project](docs/screenshots/projects/new-project-modal.png) |
+| Calendar | [Calendar View](docs/screenshots/calendar/calendar-view.png) |
+| Analytics & Activity | [Analytics View](docs/screenshots/analytics/analytics-activity.png) |
+| Settings | [Light](docs/screenshots/settings/settings-light.png) · [Dark](docs/screenshots/settings/settings-dark.png) |
+| Command Palette (`⌘K`) | [Command Palette](docs/screenshots/command-palette/command-palette.png) |
 
 ---
 
@@ -181,6 +200,16 @@ taskhub/
 │   ├── architecture/
 │   │   └── system-architecture.md
 │   ├── design-reference/
+│   ├── screenshots/
+│   │   ├── analytics/
+│   │   ├── auth/
+│   │   ├── calendar/
+│   │   ├── command-palette/
+│   │   ├── dashboard/
+│   │   ├── home/
+│   │   ├── projects/
+│   │   ├── settings/
+│   │   └── tasks/
 │   └── security/
 │       └── security.md
 │
